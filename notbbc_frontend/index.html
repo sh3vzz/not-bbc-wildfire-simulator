@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Not-BBC: Satellite Wildfire Incident Simulator V5.7</title>
+    <title>Not-BBC: Satellite Wildfire Incident Simulator </title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -14,7 +14,7 @@
     <!-- Plotly.js for 3D Graphing -->
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
         body, html {
             margin: 0;
@@ -41,7 +41,7 @@
         }
 
         .glass-panel {
-            background: rgba(15, 23, 42, 0.9);
+            background: rgba(15, 23, 42, 0.92);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -49,11 +49,11 @@
         }
 
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: rgba(51, 65, 85, 0.8);
+            background: rgba(51, 65, 85, 0.85);
             border-radius: 3px;
         }
 
@@ -61,96 +61,591 @@
             accent-color: #f43f5e;
         }
 
-        /* Contour fire wave styling */
+        /* Contour fire wave styling (Original Full-Intensity Visuals Preserved) */
         .wildfire-contour-wave {
-            background: radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(244,63,94,0.8) 40%, rgba(185,28,28,0.5) 70%, rgba(0,0,0,0) 100%);
+            background: radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(244,63,94,0.82) 40%, rgba(185,28,28,0.52) 70%, rgba(0,0,0,0) 100%);
             border-radius: 50%;
             pointer-events: none;
             will-change: width, height;
         }
 
+        /* Module D: Atmospheric Smoke Plume Dispersion Node */
+        .smoke-plume-node {
+            background: radial-gradient(circle, rgba(148,163,184,0.48) 0%, rgba(100,116,139,0.28) 48%, rgba(71,85,105,0.0) 100%);
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(6px);
+            will-change: width, height, transform;
+        }
+
+        /* Module A: Chemical Retardant Drop Marker */
+        .retardant-drop-node {
+            background: radial-gradient(circle, rgba(236,72,153,0.72) 0%, rgba(219,39,119,0.42) 60%, rgba(0,0,0,0) 100%);
+            border: 1.5px dashed rgba(244, 114, 182, 0.85);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Module F: Aerial Water-Bomber Cooling Splash */
+        .water-drop-splash-wrapper {
+            background: transparent;
+            border: none;
+            pointer-events: none;
+        }
+
+        .water-drop-splash {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(224,242,254,0.92) 0%, rgba(56,189,248,0.68) 45%, rgba(2,132,199,0.28) 72%, rgba(0,0,0,0) 100%);
+            border: 2px solid rgba(125, 211, 252, 0.95);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.85);
+            border-radius: 50%;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: waterSplashPulse 1.8s ease-out forwards;
+        }
+
+        @keyframes waterSplashPulse {
+            0% {
+                transform: scale(0.35);
+                opacity: 1;
+            }
+
+            55% {
+                transform: scale(1.12);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: scale(1.25);
+                opacity: 0.25;
+            }
+        }
+
+        /* Module E: Flying Spotting Ember Streak */
+        .ember-spark-node {
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #fef08a 0%, #fb923c 55%, rgba(244,63,94,0) 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 12px #fb923c, 0 0 22px #f43f5e;
+            pointer-events: none;
+        }
+
+        /* Module I: Evacuation Safe Assembly Zone Beacon */
+        .safe-zone-beacon {
+            width: 28px;
+            height: 28px;
+            background: #10b981;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 12px;
+            box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.35), 0 4px 16px rgba(0, 0, 0, 0.85);
+            animation: safeBeaconPulse 2s infinite;
+        }
+
+        @keyframes safeBeaconPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45), 0 4px 16px rgba(0, 0, 0, 0.85);
+            }
+
+            50% {
+                box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.08), 0 4px 16px rgba(0, 0, 0, 0.85);
+            }
+        }
+
         /* Wind vector arrow marker styling */
         .wind-vector-icon {
-            font-size: 16px;
+            font-size: 15px;
             color: #38bdf8;
-            text-shadow: 0 0 4px rgba(0,0,0,0.8);
+            text-shadow: 0 0 4px rgba(0,0,0,0.85);
             transform-origin: center;
+        }
+
+        /* Module C: Infrastructure Map Badges */
+        .infra-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.75);
+            font-size: 11px;
+            color: #fff;
+        }
+
+        /* Live User GPS Marker */
+        .user-gps-beacon {
+            width: 22px;
+            height: 22px;
+            background: #0ea5e9;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 8px rgba(14, 165, 233, 0.35), 0 4px 14px rgba(0, 0, 0, 0.8);
+        }
+
+        /* --- EYE-CATCHING CINEMATIC INTRO ANIMATION --- */
+        #introOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 45%, #1e1b4b 0%, #090d1f 48%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+            #introOverlay.intro-dismissed {
+                opacity: 0;
+                transform: scale(1.06);
+                pointer-events: none;
+            }
+
+        .intro-grid-bg {
+            position: absolute;
+            inset: -50%;
+            background-image: linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 48px 48px;
+            transform: perspective(600px) rotateX(55deg);
+            animation: introGridScroll 6s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes introGridScroll {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 48px;
+            }
+        }
+
+        .intro-radar-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            pointer-events: none;
+        }
+
+        .intro-ring-1 {
+            width: 240px;
+            height: 240px;
+            border-style: dashed;
+            border-color: rgba(56, 189, 248, 0.35);
+            animation: spinClockwise 14s linear infinite;
+        }
+
+        .intro-ring-2 {
+            width: 370px;
+            height: 370px;
+            border-color: rgba(244, 63, 94, 0.3);
+            animation: spinCounterClockwise 20s linear infinite;
+        }
+
+        .intro-ring-3 {
+            width: 520px;
+            height: 520px;
+            border-style: dotted;
+            border-color: rgba(251, 191, 36, 0.25);
+            animation: spinClockwise 28s linear infinite;
+        }
+
+        .intro-radar-sweep {
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.28) 0deg, rgba(56, 189, 248, 0.12) 45deg, transparent 95deg);
+            animation: spinClockwise 3.2s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes spinClockwise {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spinCounterClockwise {
+            from {
+                transform: rotate(360deg);
+            }
+
+            to {
+                transform: rotate(0deg);
+            }
+        }
+
+        .intro-core-emblem {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.28), rgba(245, 158, 11, 0.22));
+            border: 2px solid rgba(244, 63, 94, 0.75);
+            box-shadow: 0 0 45px rgba(244, 63, 94, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: corePopIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards, coreGlowPulse 2s ease-in-out infinite 0.8s;
+        }
+
+        @keyframes corePopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.4) rotate(-18deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes coreGlowPulse {
+            0%, 100% {
+                box-shadow: 0 0 40px rgba(244, 63, 94, 0.55), inset 0 0 20px rgba(251, 191, 36, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 70px rgba(244, 63, 94, 0.85), inset 0 0 32px rgba(251, 191, 36, 0.55);
+            }
+        }
+
+        .intro-title-shimmer {
+            background: linear-gradient(90deg, #ffffff 0%, #fda4af 35%, #fde047 50%, #38bdf8 70%, #ffffff 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerFlow 2.8s linear infinite;
+        }
+
+        @keyframes shimmerFlow {
+            0% {
+                background-position: 0% center;
+            }
+
+            100% {
+                background-position: 220% center;
+            }
+        }
+
+        .intro-ember-float {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef08a 0%, #f97316 60%, transparent 100%);
+            pointer-events: none;
+            animation: riseEmber linear infinite;
+        }
+
+        @keyframes riseEmber {
+            0% {
+                transform: translateY(45vh) scale(0.5);
+                opacity: 0;
+            }
+
+            25% {
+                opacity: 0.9;
+            }
+
+            85% {
+                opacity: 0.65;
+            }
+
+            100% {
+                transform: translateY(-48vh) translateX(40px) scale(1.2);
+                opacity: 0;
+            }
         }
     </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden select-none">
 
+    <!-- EYE-CATCHING SATELLITE COMMAND INTRO OVERLAY -->
+    <div id="introOverlay">
+        <div class="intro-grid-bg"></div>
+        <div id="introEmbersContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Rotating Orbital Radar & Thermal Scan Rings -->
+        <div class="intro-radar-ring intro-ring-3"></div>
+        <div class="intro-radar-ring intro-ring-2"></div>
+        <div class="intro-radar-ring intro-ring-1"></div>
+        <div class="intro-radar-sweep"></div>
+
+        <!-- Center Command Emblem & Title -->
+        <div class="relative z-10 flex flex-col items-center text-center px-6 max-w-xl">
+            <div class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-mono tracking-[0.22em] uppercase mb-5 shadow-lg">
+                <i class="fa-solid fa-satellite mr-1.5 animate-pulse"></i> Wildfire Detection Online
+            </div>
+
+            <div class="intro-core-emblem mb-5">
+                <i class="fa-solid fa-fire-flame-curved text-4xl text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]"></i>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight intro-title-shimmer mb-2">
+                NOT-BBC
+            </h1>
+            <p class="text-xs sm:text-sm font-mono uppercase tracking-[0.25em] text-rose-300/90 mb-6">
+                Satellite Wildfire Incident Simulator
+            </p>
+
+            <!-- Live Subsystem Initialization Readout -->
+            <div class="w-full max-w-md bg-slate-950/85 border border-slate-700/70 rounded-2xl p-4 backdrop-blur-xl shadow-2xl space-y-2.5 text-left">
+                <div class="flex justify-between items-center text-[11px] font-mono">
+                    <span id="introStepLabel" class="text-cyan-300">Initializing Topographical Vector Field (&nabla;f)...</span>
+                    <span id="introPercentLabel" class="text-amber-300 font-bold">0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                    <div id="introProgressBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400 transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-1 text-[10px] font-mono text-slate-400">
+                    <div id="bootTag1" class="transition-colors"><i class="fa-regular fa-circle mr-1"></i> Terrain &amp; Land & Plant Type</div>
+                    <div id="bootTag2" class="transition-colors"><i class="fa-regular fa-circle mr-1"></i> Live Weather &amp; Risk</div>
+                    <div id="bootTag3" class="transition-colors"><i class="fa-regular fa-circle mr-1"></i> Ember &amp; Aerial Drops</div>
+                    <div id="bootTag4" class="transition-colors"><i class="fa-regular fa-circle mr-1"></i> Evac &amp; Smoke Clouds</div>
+                </div>
+            </div>
+
+            <button onclick="dismissIntroAnimation()" class="mt-6 px-5 py-2 rounded-xl bg-white/10 hover:bg-rose-500/80 border border-white/20 hover:border-rose-400 text-xs font-semibold text-slate-200 hover:text-white tracking-wider uppercase transition-all shadow-lg">
+                Launch Simulator <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- GIS Satellite Map Workspace -->
     <div id="map"></div>
 
     <!-- Top Header Overlay -->
-    <header class="absolute top-4 left-4 right-4 z-20 flex justify-between items-center pointer-events-none">
+    <header class="absolute top-4 left-4 right-4 z-20 flex flex-wrap justify-between items-center gap-3 pointer-events-none">
         <div class="glass-panel px-5 py-3 rounded-2xl flex items-center gap-4 pointer-events-auto border-l-4 border-l-rose-500">
             <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-500 text-xl font-bold">
                 <i class="fa-solid fa-fire-flame-curved"></i>
             </div>
             <div>
                 <h1 class="font-bold text-lg text-slate-100 leading-tight flex items-center gap-2">
-                    NOT-BBC <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-mono font-normal">SATELLITE V5.7</span>
+                    NOT-BBC <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-mono font-normal"></span>
                 </h1>
-                <p class="text-xs text-slate-400">Topographical Wildfire Engine</p>
+                <p class="text-xs text-slate-400 flex items-center gap-2">
+                    <span>Topographical Wildfire Engine</span>
+                    <span id="cppStatusBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">Engine: Checking...</span>
+                </p>
             </div>
+        </div>
+
+        <!-- Map Layer Visibility Toggles (Modules C, D, E, I) -->
+        <div class="glass-panel p-1.5 rounded-2xl flex flex-wrap items-center gap-1 pointer-events-auto">
+            <button onclick="toggleLayer('infra')" id="btn-layer-infra" class="px-3 py-2 rounded-xl text-xs font-medium transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                <i class="fa-solid fa-city mr-1.5"></i> Infrastructure
+            </button>
+            <button onclick="toggleLayer('smoke')" id="btn-layer-smoke" class="px-3 py-2 rounded-xl text-xs font-medium transition-all bg-slate-700/60 text-slate-200 border border-slate-500/40">
+                <i class="fa-solid fa-smog mr-1.5"></i> Smoke Clouds
+            </button>
+            <button onclick="toggleLayer('wind')" id="btn-layer-wind" class="px-3 py-2 rounded-xl text-xs font-medium transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                <i class="fa-solid fa-wind mr-1.5"></i> Wind Grid
+            </button>
+            <button onclick="toggleLayer('embers')" id="btn-layer-embers" class="px-3 py-2 rounded-xl text-xs font-medium transition-all bg-orange-500/20 text-orange-300 border border-orange-500/40" title="Toggle Wind-Jump Ember Spotting (Feature 1)">
+                <i class="fa-solid fa-wand-sparkles mr-1.5"></i> Fire Sparks
+            </button>
+            <button onclick="replayIntroAnimation()" class="px-2.5 py-2 rounded-xl text-xs font-medium transition-all bg-slate-800/80 text-slate-300 hover:text-white border border-slate-700" title="Replay Intro Animation">
+                <i class="fa-solid fa-film"></i>
+            </button>
         </div>
 
         <!-- Tile View Modes -->
         <div class="glass-panel p-1.5 rounded-2xl flex gap-1 pointer-events-auto">
-            <button onclick="setTileProvider('esri')" id="btn-mode-sat" class="px-4 py-2 rounded-xl text-xs font-medium transition-all bg-rose-500 text-white shadow-lg">
-                <i class="fa-solid fa-earth-americas mr-1.5"></i> Satellite Map
+            <button onclick="setTileProvider('esri')" id="btn-mode-sat" class="px-3.5 py-2 rounded-xl text-xs font-medium transition-all bg-rose-500 text-white shadow-lg">
+                <i class="fa-solid fa-earth-americas mr-1.5"></i> Satellite
             </button>
-            <button onclick="setTileProvider('topo')" id="btn-mode-topo" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
-                <i class="fa-solid fa-mountain mr-1.5"></i> Topographical Map
+            <button onclick="setTileProvider('topo')" id="btn-mode-topo" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-mountain mr-1.5"></i> Topographical
             </button>
-            <button onclick="setTileProvider('dark')" id="btn-mode-dark" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
-                <i class="fa-solid fa-moon mr-1.5"></i> Night Thermal Map
+            <button onclick="setTileProvider('dark')" id="btn-mode-dark" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all">
+                <i class="fa-solid fa-moon mr-1.5"></i> Night Thermal
             </button>
         </div>
     </header>
 
     <!-- Sidebar Control Panel -->
-    <aside class="absolute top-24 left-4 bottom-6 w-96 z-20 glass-panel rounded-2xl flex flex-col overflow-hidden">
-        <div class="p-4 border-b border-slate-700/50 bg-slate-900/60">
-            <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider block mb-2">
-                <i class="fa-solid fa-satellite-dish mr-1"></i> Historical Incident Scenarios
-            </span>
-            <select id="incidentSelect" onchange="loadSelectedPreset()" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl p-3 focus:outline-none focus:border-rose-500 cursor-pointer">
-                <option value="camp"> 2018 Camp Fire (Paradise, California)</option>
-                <option value="maui"> 2023 Maui Wildfire (Lahaina, Hawaii)</option>
-                <option value="black"> 2019 Black Summer (Blue Mountains, AU)</option>
-                <option value="canada"> 2023 Canadian Wildfires (Fort McMurray, AB)</option>
-                <option value="rhodes"> 2023 Rhodes Wildfires (Rhodes, Greece)</option>
-                <option value="custom"> Custom Terrain Sandbox (Click Map to Ignite)</option>
-            </select>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-4 space-y-5">
-            <div id="scenarioBanner" class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 leading-relaxed"></div>
-
-            <div class="space-y-4">
-                <div class="flex justify-between items-center">
-                    <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-wind mr-1.5 text-cyan-400"></i> Wind Vector (u) Magnitude</span>
-                    <span id="windSpeedLabel" class="text-xs font-bold code-font text-cyan-400 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/50">80 km/h</span>
-                </div>
-                <input type="range" id="windSpeed" min="0" max="140" value="80" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" oninput="updateWindUI()">
-
-                <div class="flex justify-between items-center pt-1">
-                    <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-compass mr-1.5 text-cyan-400"></i> Wind Angle (&theta;)</span>
-                    <span id="windAngleLabel" class="text-xs font-bold code-font text-cyan-400 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/50">225° (SW)</span>
-                </div>
-                <input type="range" id="windAngle" min="0" max="360" value="225" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" oninput="updateWindUI()">
+    <aside class="absolute top-24 left-4 bottom-6 w-[405px] z-20 glass-panel rounded-2xl flex flex-col overflow-hidden">
+        <!-- Incident Preset Header -->
+        <div class="p-4 border-b border-slate-700/50 bg-slate-900/60 space-y-2.5">
+            <div>
+                <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider block mb-1.5">
+                    <i class="fa-solid fa-satellite-dish mr-1"></i> Historical Incident Scenarios
+                </span>
+                <select id="incidentSelect" onchange="loadSelectedPreset()" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl p-2.5 focus:outline-none focus:border-rose-500 cursor-pointer">
+                    <option value="camp">2018 Camp Fire (Paradise, California)</option>
+                    <option value="maui">2023 Maui Wildfire (Lahaina, Hawaii)</option>
+                    <option value="black">2019 Black Summer (Blue Mountains, AU)</option>
+                    <option value="canada">2023 Canadian Wildfires (Fort McMurray, AB)</option>
+                    <option value="rhodes">2023 Rhodes Wildfires (Rhodes, Greece)</option>
+                    <option value="custom">My Live Location </option>
+                </select>
             </div>
 
-            <div class="space-y-2 pt-2 border-t border-slate-800">
-                <button id="mainPlayBtn" onclick="toggleSimulation()" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-600 hover:from-rose-600 hover:to-amber-700 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 transition-all">
-                    <i id="playIcon" class="fa-solid fa-play"></i> <span id="playText">Start Contour Simulation</span>
-                </button>
+            <!-- NEW FEATURE 4 (Module H): Fuel & Vegetation Biome Selector -->
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-emerald-400 whitespace-nowrap">
+                    <i class="fa-solid fa-tree mr-1"></i> Land & Plant Type:
+                </span>
+                <select id="biomeSelect" onchange="onBiomeChange()" class="flex-1 bg-slate-950 border border-slate-700 text-slate-200 text-[11px] rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                    <option value="timber">Dense Mountain Timber (1.00x Spread)</option>
+                    <option value="brush">Thick Dry Bushes (1.35x)</option>
+                    <option value="grassland">Dry Coastal / Plains Grassland (1.20x)</option>
+                    <option value="alpine">Rocky / Damp Alpine Ridge (0.55x)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+            <div id="scenarioBanner" class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 leading-relaxed"></div>
+
+            <!-- MODULE A + NEW FEATURE 2 (Module F): Interactive Firebreaks, Retardant & Aerial Water Drops -->
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/30 space-y-2.5">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Map Action Tools
+                    </span>
+                    <button onclick="clearAllDefenses()" class="text-[10px] text-slate-400 hover:text-rose-400 underline">
+                        Clear Lines
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="setInteractionMode('ignite')" id="tool-ignite" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-rose-500 text-white shadow flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-fire"></i> Ignite Fire
+                    </button>
+                    <button onclick="setInteractionMode('water')" id="tool-water" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-sky-300 hover:bg-slate-700 flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-helicopter"></i> Water Drop
+                    </button>
+                    <button onclick="setInteractionMode('firebreak')" id="tool-firebreak" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-road-barrier"></i> Firebreak
+                    </button>
+                    <button onclick="setInteractionMode('retardant')" id="tool-retardant" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-plane-up"></i> Retardant
+                    </button>
+                </div>
+                <p id="toolHint" class="text-[10px] text-slate-400">
+                    Click map to ignite fire contour waves. Switch to Water Drop to extinguish active flames.
+                </p>
+            </div>
+
+            <!-- MODULE B + NEW FEATURE 3 (Module G): Meteorology, Live API & Dynamic Weather Shift -->
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-cyan-500/30 space-y-3">
+                <div class="flex justify-between items-center gap-1.5">
+                    <span class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">
+                        <i class="fa-solid fa-cloud-sun-rain mr-1"></i> Live Weather Controls
+                    </span>
+                    <button onclick="fetchLiveWeatherAPI()" id="btnFetchWeather" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/40 text-cyan-300 text-[10px] font-semibold transition-all">
+                        <i class="fa-solid fa-rotate mr-1"></i> Sync Live
+                    </button>
+                </div>
+
+                <!-- Dynamic Weather Shift Controls (Feature 3) -->
+                <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-2 rounded-lg border border-slate-800">
+                    <label class="flex items-center gap-2 text-[10px] text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="autoWeatherShiftToggle" class="rounded accent-cyan-400">
+                        <span>Natural Weather Shift</span>
+                    </label>
+                    <button onclick="triggerWindGustShift()" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[10px] font-semibold transition-all">
+                        <i class="fa-solid fa-bolt mr-1"></i> Random Wind Change
+                    </button>
+                </div>
+
+                <!-- Optional OpenWeatherMap Key Toggle -->
+                <div class="flex items-center gap-1.5">
+                    <input type="password" id="owmApiKey" placeholder="Optional OpenWeatherMap Key (uses Open-Meteo if blank)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[10px] text-slate-200 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div id="weatherStatusLine" class="text-[10px] text-slate-400 font-mono leading-snug">
+                    Source: Scenario Preset | Location: Paradise, CA
+                </div>
+
+                <!-- Real-Time Wildfire Danger & Risk Percentage Assessment -->
+                <div id="wildfireDangerCard" class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-1.5 transition-all">
+                    <div class="flex justify-between items-center gap-2">
+                        <span id="wildfireDangerText" class="text-[11px] font-bold text-rose-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400"></i> IN WILDFIRE DANGER (EXTREME)
+                        </span>
+                        <span id="wildfireRiskPercent" class="text-xs font-extrabold code-font px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/40">
+                            79.4%
+                        </span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="wildfireRiskBar" class="h-full bg-rose-500 transition-all duration-300" style="width: 79.4%;"></div>
+                    </div>
+                    <p id="wildfireRiskDrivers" class="text-[10px] text-slate-300">
+                        Risk index from real-time temperature, humidity &amp; wind vector.
+                    </p>
+                </div>
+
+                <!-- 4 Customizable & Live-Synced Meteorological Bars -->
+                <div class="space-y-2.5">
+                    <!-- Temperature Bar -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-temperature-high mr-1.5 text-orange-400"></i> Temperature (T)</span>
+                            <span id="tempLabel" class="text-xs font-bold code-font text-orange-400 bg-orange-950/50 px-2 py-0.5 rounded border border-orange-800/50">26.5°C</span>
+                        </div>
+                        <input type="range" id="tempSlider" min="-10" max="55" step="0.5" value="26.5" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" oninput="onManualWeatherChange()">
+                    </div>
+
+                    <!-- Wind Speed Bar -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-wind mr-1.5 text-cyan-400"></i> Wind Vector (u)</span>
+                            <span id="windSpeedLabel" class="text-xs font-bold code-font text-cyan-400 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/50">80 km/h</span>
+                        </div>
+                        <input type="range" id="windSpeed" min="0" max="140" value="80" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" oninput="onManualWeatherChange()">
+                    </div>
+
+                    <!-- Wind Angle Bar -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-compass mr-1.5 text-cyan-400"></i> Wind Angle (&theta;)</span>
+                            <span id="windAngleLabel" class="text-xs font-bold code-font text-cyan-400 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/50">225° (SW)</span>
+                        </div>
+                        <input type="range" id="windAngle" min="0" max="360" value="225" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" oninput="onManualWeatherChange()">
+                    </div>
+
+                    <!-- Relative Humidity Bar -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-medium text-slate-300"><i class="fa-solid fa-droplet mr-1.5 text-sky-400"></i> Relative Humidity</span>
+                            <span id="humidityLabel" class="text-xs font-bold code-font text-sky-400 bg-sky-950/50 px-2 py-0.5 rounded border border-sky-800/50">18%</span>
+                        </div>
+                        <input type="range" id="humiditySlider" min="5" max="100" value="18" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" oninput="onManualWeatherChange()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Playback Controls + NEW FEATURE 6 Speed Selector (1x / 2x / 4x) -->
+            <div class="space-y-2 pt-1">
+                <div class="flex gap-2">
+                    <button id="mainPlayBtn" onclick="toggleSimulation()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-600 hover:from-rose-600 hover:to-amber-700 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 transition-all">
+                        <i id="playIcon" class="fa-solid fa-play"></i> <span id="playText">Start Contour Simulation</span>
+                    </button>
+                    <div class="flex flex-col justify-center bg-slate-900 border border-slate-700 rounded-xl p-1 gap-0.5">
+                        <button onclick="setSimulationSpeed(1)" id="spd-1" class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500 text-white">1x</button>
+                        <button onclick="setSimulationSpeed(2)" id="spd-2" class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white">2x</button>
+                        <button onclick="setSimulationSpeed(4)" id="spd-4" class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white">4x</button>
+                    </div>
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="stepSimulationOnce()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
-                        <i class="fa-solid fa-forward-step mr-1"></i> Step simulaton
+                        <i class="fa-solid fa-forward-step mr-1"></i> Step Simulation
                     </button>
                     <button onclick="resetFireSimulation()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 text-xs font-semibold">
                         <i class="fa-solid fa-rotate-left mr-1"></i> Reset Simulation
@@ -158,11 +653,39 @@
                 </div>
             </div>
 
-            <!-- Live Telemetry -->
-            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2">
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block border-b border-slate-800/60 pb-1">
-                    <i class="fa-solid fa-chart-line mr-1 text-rose-400"></i> Live Contour Data
-                </span>
+            <!-- NEW FEATURE 5 (Module I): Smart Evacuation Route & Safe-Zone Advisor -->
+            <div id="evacAdvisorCard" class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35 space-y-1.5">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
+                        <i class="fa-solid fa-person-running mr-1"></i> Evacuation Advisor
+                    </span>
+                    <span id="evacStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        CLEAR
+                    </span>
+                </div>
+                <p id="evacGuidanceText" class="text-[11px] text-slate-200 font-medium">
+                    Recommended Escape Vector: <strong class="text-emerald-300 code-font">0° (N)</strong> — Upwind/crosswind of Smoke Clouds.
+                </p>
+            </div>
+
+            <!-- Live Telemetry (Core + Modules A, C, D, E, F, J) -->
+            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2.5">
+                <div class="flex justify-between items-center border-b border-slate-800/60 pb-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                        <i class="fa-solid fa-chart-line mr-1 text-rose-400"></i> Live Contour &amp; Risk Telemetry
+                    </span>
+                    <span id="stepCounterBadge" class="text-[10px] font-mono text-slate-400">Step 0 / 25</span>
+                </div>
+
+                <!-- NEW FEATURE 6 (Module J): Incident Timeline Replay Scrubber -->
+                <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800 space-y-1">
+                    <div class="flex justify-between items-center text-[10px] text-slate-400">
+                        <span><i class="fa-solid fa-clock-rotate-left mr-1 text-sky-400"></i> Timeline Snapshot Scrubber</span>
+                        <span id="scrubberLabel" class="code-font text-sky-300">Live</span>
+                    </div>
+                    <input type="range" id="timelineScrubber" min="0" max="0" value="0" class="w-full h-1 bg-slate-800 rounded-lg cursor-pointer" oninput="scrubTelemetrySnapshot()">
+                </div>
+
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <div class="bg-slate-900/60 p-2 rounded-lg border border-slate-800">
                         <span class="text-slate-400 text-[10px] block">BURNED AREA</span>
@@ -177,19 +700,42 @@
                         <strong id="metricVel" class="text-amber-400 code-font text-sm">0.0 km/h</strong>
                     </div>
                     <div class="bg-slate-900/60 p-2 rounded-lg border border-slate-800">
-                        <span class="text-slate-400 text-[10px] block">RISK INDEX</span>
+                        <span class="text-slate-400 text-[10px] block">CONTOUR RISK</span>
                         <strong id="metricRisk" class="text-emerald-400 code-font text-sm">0.0%</strong>
                     </div>
+                    <!-- Module C Metric -->
+                    <div class="bg-slate-900/60 p-2 rounded-lg border border-amber-900/50">
+                        <span class="text-amber-300/80 text-[10px] block">PROPERTY DANGER</span>
+                        <strong id="metricInfraRisk" class="text-amber-400 code-font text-sm">0.0% (0)</strong>
+                    </div>
+                    <!-- Module D Metric -->
+                    <div class="bg-slate-900/60 p-2 rounded-lg border border-purple-900/50">
+                        <span class="text-purple-300/80 text-[10px] block">SMOKE AQI </span>
+                        <strong id="metricAqi" class="text-purple-400 code-font text-sm">18 (Good)</strong>
+                    </div>
+                    <!-- Module E Metric -->
+                    <div class="bg-slate-900/60 p-2 rounded-lg border border-orange-900/50">
+                        <span class="text-orange-300/80 text-[10px] block">SPOT FIRES </span>
+                        <strong id="metricSpotFires" class="text-orange-400 code-font text-sm">0 Jumps</strong>
+                    </div>
+                    <!-- Module F Metric -->
+                    <div class="bg-slate-900/60 p-2 rounded-lg border border-sky-900/50">
+                        <span class="text-sky-300/80 text-[10px] block">WATER DROPS </span>
+                        <strong id="metricExtinguished" class="text-sky-400 code-font text-sm">0 Doused</strong>
+                    </div>
                 </div>
+                <!-- Module C Threatened Infrastructure Breakdown -->
+                <div id="infraStatusList" class="text-[10px] text-slate-400 space-y-1 pt-1 border-t border-slate-800/70"></div>
             </div>
         </div>
 
+        <!-- Export & 3D Visualization Footer -->
         <div class="p-4 border-t border-slate-800/80 bg-slate-900/40 space-y-2">
             <button onclick="exportTelemetryCSV()" class="w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-400 font-semibold text-xs transition-all flex items-center justify-center gap-2">
-                <i class="fa-solid fa-file-csv text-sm"></i> Download Incident Data
+                <i class="fa-solid fa-file-csv text-sm"></i> Download Incident Data (CSV)
             </button>
             <button onclick="open3DGraphWindow()" class="w-full py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-400 font-semibold text-xs transition-all flex items-center justify-center gap-2">
-                <i class="fa-solid fa-cube text-sm"></i> View Incident 3D Graph 
+                <i class="fa-solid fa-cube text-sm"></i> View Incident 3D Graph
             </button>
         </div>
     </aside>
@@ -198,7 +744,7 @@
     <div class="absolute bottom-6 right-6 z-20 w-96 glass-panel rounded-2xl p-4 space-y-3 border-r-4 border-r-sky-400">
         <div class="flex justify-between items-center cursor-pointer" onclick="toggleMathPanel()">
             <span class="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
-                <i class="fa-solid fa-square-root-variable"></i> Contour Keys
+                <i class="fa-solid fa-square-root-variable"></i> Contour &amp; Physics Keys
             </span>
             <i id="mathChevron" class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
         </div>
@@ -208,18 +754,21 @@
             <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-rose-300">
                 &nabla;f(x, y) = &lang;&part;z/&part;x, &part;z/&part;y&rang;
             </div>
-            <div class="text-[11px] text-slate-400">Directional Derivative (Wind Vector u):</div>
+            <div class="text-[11px] text-slate-400">Thermal &amp; Humidity Damping Factors:</div>
             <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-cyan-300">
-                D<sub>u</sub>f = &nabla;f &middot; u = ||&nabla;f|| ||u|| cos(&theta;)
+                &tau;<sub>T</sub> = 1 + 0.015(T - 25) | &eta;<sub>H</sub> = 1 - (H / 125)
             </div>
-            <div class="text-[11px] text-slate-400">Contour Propagation Speed:</div>
+            <div class="text-[11px] text-slate-400">Biome &amp; Fuel-Modified Propagation Speed:</div>
             <div class="p-1.5 rounded bg-slate-900 border border-slate-800 text-amber-300">
-                v = v<sub>0</sub> + k &middot; D<sub>u</sub>f
+                v = &beta;<sub>biome</sub> &middot; &phi;<sub>fuel</sub> &middot; &tau;<sub>T</sub> &middot; &eta;<sub>H</sub> &middot; (v<sub>0</sub> + k &middot; D<sub>u</sub>f)
             </div>
         </div>
     </div>
 
     <script>
+        const CPP_API_BASE = 'http://localhost:8080';
+        let cppBackendOnline = false;
+
         let map, currentTileLayer;
         let activeFireWaves = [];
         let windVectorMarkers = [];
@@ -229,7 +778,46 @@
         let telemetryHistory = [];
         let currentIncidentStartTime = null;
         let simulationStepCount = 0;
-        const MAX_SIMULATION_STEPS = 25; // Life-cycle limit before full containment and stop
+        const MAX_SIMULATION_STEPS = 25;
+
+        // Live User Geolocation Marker (for Custom Terrain Sandbox)
+        let userLocationMarker = null;
+        let currentResolvedPlaceName = "Paradise, California";
+
+        // Module A & F: Firebreaks, Chemical Retardant & Aerial Water Drops
+        let interactionMode = 'ignite';
+        let isDrawingFirebreak = false;
+        let currentDrawCoords = [];
+        let currentDrawPolyline = null;
+        let firebreakLines = [];
+        let retardantDrops = [];
+        let waterSplashLayers = [];
+        let extinguishedCount = 0;
+
+        // Module C: Infrastructure Overlay Layer Group & Assets
+        let infraLayerGroup = null;
+        let activeInfraAssets = [];
+        let layerVisibility = { infra: true, smoke: true, wind: true, embers: true };
+
+        // Module D: Smoke Plume Dispersion Nodes
+        let smokePlumeNodes = [];
+
+        // Module E: Wind-Jump Spotting Embers
+        let spotFireJumpsCount = 0;
+
+        // Module H: Fuel Biome Multipliers
+        const BIOME_MULTIPLIERS = {
+        timber: 1.00,
+        brush: 1.35,
+        grassland: 1.20,
+        alpine: 0.55
+        };
+
+        // Module I: Evacuation Safe Zone Marker
+        let safeAssemblyMarker = null;
+
+        // Module J: Simulation Speed Multiplier
+        let simSpeedMultiplier = 1;
 
         const TILE_PROVIDERS = {
         esri: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -240,45 +828,167 @@
         const INCIDENTS = {
         camp: {
         name: "2018 Camp Fire (Paradise, CA)",
-        desc: "High wind speeds pushing down steep Sierra Nevada canyon slopes. Fire rapidly spread through dry mountain timber.",
-        lat: 39.7596, lng: -121.6219, zoom: 13, windSpeed: 80, windAngle: 225,
-        startTime: "2018-11-08T06:30:00Z"
+        placeLabel: "Paradise, California, US",
+        desc: "High wind speeds pushing down steep Sierra Nevada canyon slopes through dry mountain timber.",
+        lat: 39.7596, lng: -121.6219, zoom: 13, windSpeed: 80, windAngle: 225, humidity: 18, temp: 26.5,
+        biome: "timber",
+        startTime: "2018-11-08T06:30:00Z",
+        infrastructure: [
+        { name: "Paradise Residential Core", type: "residential", lat: 39.7596, lng: -121.6219 },
+        { name: "Magalia Ridge Community", type: "residential", lat: 39.8121, lng: -121.5783 },
+        { name: "Poe Hydro Transmission Line", type: "power", lat: 39.7820, lng: -121.5450, endLat: 39.7410, endLng: -121.6350 },
+        { name: "Skyway Evacuation Corridor", type: "evac", lat: 39.7650, lng: -121.6150, endLat: 39.7120, endLng: -121.6850 }
+        ]
         },
         maui: {
         name: "2023 Maui Wildfire (Lahaina, HI)",
+        placeLabel: "Lahaina, Maui, Hawaii, US",
         desc: "Hurricane Dora downslope wind gusts channeling over West Maui ridge lines straight to the coast.",
-        lat: 20.8783, lng: -156.6825, zoom: 14, windSpeed: 95, windAngle: 90,
-        startTime: "2023-08-08T06:00:00Z"
+        lat: 20.8783, lng: -156.6825, zoom: 14, windSpeed: 95, windAngle: 90, humidity: 24, temp: 31.0,
+        biome: "grassland",
+        startTime: "2023-08-08T06:00:00Z",
+        infrastructure: [
+        { name: "Lahaina Historic Town", type: "residential", lat: 20.8783, lng: -156.6825 },
+        { name: "Wahikuli Residential Zone", type: "residential", lat: 20.8920, lng: -156.6860 },
+        { name: "West Maui 69kV Grid Feeder", type: "power", lat: 20.8880, lng: -156.6650, endLat: 20.8710, endLng: -156.6830 },
+        { name: "Honoapiilani Hwy (Route 30)", type: "evac", lat: 20.8980, lng: -156.6880, endLat: 20.8620, endLng: -156.6740 }
+        ]
         },
         black: {
         name: "2019 Black Summer (Blue Mountains, AU)",
+        placeLabel: "Katoomba, Blue Mountains, NSW, AU",
         desc: "Extreme heat trapping across steep sandstone escarpments with heavy eucalyptus fuel load.",
-        lat: -33.7181, lng: 150.3160, zoom: 12, windSpeed: 55, windAngle: 315,
-        startTime: "2019-12-19T12:00:00Z"
+        lat: -33.7181, lng: 150.3160, zoom: 12, windSpeed: 55, windAngle: 315, humidity: 15, temp: 38.5,
+        biome: "brush",
+        startTime: "2019-12-19T12:00:00Z",
+        infrastructure: [
+        { name: "Katoomba Township", type: "residential", lat: -33.7150, lng: 150.3120 },
+        { name: "Leura Escarpment Homes", type: "residential", lat: -33.7130, lng: 150.3340 },
+        { name: "Blue Mountains High-Voltage Line", type: "power", lat: -33.7050, lng: 150.2850, endLat: -33.7250, endLng: 150.3650 },
+        { name: "Great Western Highway (A32)", type: "evac", lat: -33.7080, lng: 150.2900, endLat: -33.7210, endLng: 150.3600 }
+        ]
         },
         canada: {
         name: "2023 Canadian Wildfires (Fort McMurray, AB)",
+        placeLabel: "Fort McMurray, Alberta, CA",
         desc: "Severe boreal forest crown fire driven by prolonged drought and fast dry winds.",
-        lat: 56.7266, lng: -111.3803, zoom: 11, windSpeed: 70, windAngle: 135,
-        startTime: "2023-05-01T14:15:00Z"
+        lat: 56.7266, lng: -111.3803, zoom: 11, windSpeed: 70, windAngle: 135, humidity: 21, temp: 29.0,
+        biome: "timber",
+        startTime: "2023-05-01T14:15:00Z",
+        infrastructure: [
+        { name: "Timberlea & Thickwood Homes", type: "residential", lat: 56.7480, lng: -111.4350 },
+        { name: "Downtown Fort McMurray", type: "residential", lat: 56.7266, lng: -111.3803 },
+        { name: "Athabasca Substation & Grid", type: "power", lat: 56.7600, lng: -111.4200, endLat: 56.7050, endLng: -111.3500 },
+        { name: "Highway 63 Southbound Evac", type: "evac", lat: 56.7400, lng: -111.3900, endLat: 56.6650, endLng: -111.3450 }
+        ]
         },
         rhodes: {
         name: "2023 Rhodes Wildfires (Rhodes, Greece)",
+        placeLabel: "Laerma & Kiotari, Rhodes, GR",
         desc: "Intense heatwave driving rapid scrubland spread across rugged Mediterranean hillsides.",
-        lat: 36.1622, lng: 27.8504, zoom: 12, windSpeed: 60, windAngle: 200,
-        startTime: "2023-07-18T13:30:00Z"
+        lat: 36.1622, lng: 27.8504, zoom: 12, windSpeed: 60, windAngle: 200, humidity: 19, temp: 39.2,
+        biome: "brush",
+        startTime: "2023-07-18T13:30:00Z",
+        infrastructure: [
+        { name: "Kiotari & Gennadi Coastal Resorts", type: "residential", lat: 36.0480, lng: 27.9450 },
+        { name: "Laerma Mountain Village", type: "residential", lat: 36.1530, lng: 27.9380 },
+        { name: "South Rhodes Grid Interconnect", type: "power", lat: 36.1800, lng: 27.8800, endLat: 36.0700, endLng: 27.9500 },
+        { name: "Lindos-Kiotari Coastal Route", type: "evac", lat: 36.1050, lng: 28.0550, endLat: 36.0350, endLng: 27.9350 }
+        ]
         },
         custom: {
-        name: "Custom Terrain Sandbox",
-        desc: "Click anywhere directly on the satellite map to ignite customized fire contour waves.",
-        lat: 37.7749, lng: -122.4194, zoom: 12, windSpeed: 40, windAngle: 180,
-        startTime: new Date().toISOString()
+        name: "My Live Location",
+        placeLabel: "Acquiring Live GPS Location...",
+        desc: "Acquiring your real-time GPS location, local live weather telemetry, and wildfire danger assessment...",
+        lat: 37.7749, lng: -122.4194, zoom: 13, windSpeed: 40, windAngle: 180, humidity: 35, temp: 24.0,
+        biome: "timber",
+        startTime: new Date().toISOString(),
+        infrastructure: []
         }
         };
 
         let currentIncidentKey = 'camp';
+        let introInterval = null;
+
+        // --- INTRO ANIMATION CONTROLLER ---
+        function startIntroAnimation() {
+        const overlay = document.getElementById('introOverlay');
+        const progressBar = document.getElementById('introProgressBar');
+        const pctLabel = document.getElementById('introPercentLabel');
+        const stepLabel = document.getElementById('introStepLabel');
+        const embersBox = document.getElementById('introEmbersContainer');
+
+        overlay.classList.remove('intro-dismissed');
+        embersBox.innerHTML = '';
+
+        // Spawn floating glowing ember particles
+        for (let i = 0; i < 24; i++) {
+        const ember = document.createElement('div');
+        ember.className = 'intro-ember-float';
+        const size = 3 + Math.random() * 6;
+        ember.style.width = `${size}px`;
+        ember.style.height = `${size}px`;
+        ember.style.left = `${Math.random() * 100}%`;
+        ember.style.animationDuration = `${2.5 + Math.random() * 3.5}s`;
+        ember.style.animationDelay = `${Math.random() * 1.5}s`;
+        embersBox.appendChild(ember);
+        }
+
+        const stages = [
+        { at: 15, text: "Calibrating Topographical Gradient Engine (∇f)...", tag: "bootTag1" },
+        { at: 42, text: "Synchronizing Meteorological & Wildfire Risk Index...", tag: "bootTag2" },
+        { at: 70, text: "Arming Ember Spotting & Aerial Water Suppression...", tag: "bootTag3" },
+        { at: 92, text: "Mapping Safe Evacuation Corridors & Smoke Plumes...", tag: "bootTag4" }
+        ];
+
+        let progress = 0;
+        clearInterval(introInterval);
+        introInterval = setInterval(() => {
+        progress += 4;
+        if (progress > 100) progress = 100;
+
+        progressBar.style.width = `${progress}%`;
+        pctLabel.innerText = `${progress}%`;
+
+        stages.forEach(st => {
+        if (progress >= st.at) {
+        stepLabel.innerText = st.text;
+        const tagEl = document.getElementById(st.tag);
+        if (tagEl && !tagEl.dataset.done) {
+        tagEl.dataset.done = "true";
+        tagEl.className = "text-emerald-400 font-semibold transition-colors";
+        tagEl.innerHTML = tagEl.innerHTML.replace('fa-regular fa-circle', 'fa-solid fa-circle-check');
+        }
+        }
+        });
+
+        if (progress >= 100) {
+        clearInterval(introInterval);
+        stepLabel.innerText = "Satellite Telemetry Locked — Launching Command View";
+        setTimeout(dismissIntroAnimation, 550);
+        }
+        }, 95);
+        }
+
+        function dismissIntroAnimation() {
+        clearInterval(introInterval);
+        const overlay = document.getElementById('introOverlay');
+        overlay.classList.add('intro-dismissed');
+        }
+
+        function replayIntroAnimation() {
+        ['bootTag1', 'bootTag2', 'bootTag3', 'bootTag4'].forEach(id => {
+        const el = document.getElementById(id);
+        delete el.dataset.done;
+        el.className = "transition-colors";
+        el.innerHTML = el.innerHTML.replace('fa-solid fa-circle-check', 'fa-regular fa-circle');
+        });
+        startIntroAnimation();
+        }
 
         window.addEventListener('load', () => {
+        startIntroAnimation();
+
         map = L.map('map', { zoomControl: true }).setView([39.7596, -121.6219], 13);
 
         currentTileLayer = L.tileLayer(TILE_PROVIDERS.esri, {
@@ -286,13 +996,855 @@
         attribution: 'Tiles &copy; Esri'
         }).addTo(map);
 
-        map.on('click', (e) => {
-        igniteFireContourWave(e.latlng.lat, e.latlng.lng, 150);
-        });
+        infraLayerGroup = L.layerGroup().addTo(map);
 
+        setupMapInteractions();
         map.on('moveend', renderWindVectorGrid);
+
+        checkCppBackendHealth();
         loadSelectedPreset();
         });
+
+        async function checkCppBackendHealth() {
+        const badge = document.getElementById('cppStatusBadge');
+        try {
+        const res = await fetch(`${CPP_API_BASE}/api/weather`);
+        if (res.ok) {
+        cppBackendOnline = true;
+        badge.innerText = "Engine: Connected";
+        badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono";
+        }
+        } catch (err) {
+        cppBackendOnline = false;
+        badge.innerText = "Engine: Standalone Mode";
+        badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono";
+        }
+        }
+
+        function latLngToGrid(lat, lng) {
+        const bounds = map.getBounds();
+        const sw = bounds.getSouthWest();
+        const ne = bounds.getNorthEast();
+        const gx = Math.max(1, Math.min(18, Math.floor(((lng - sw.lng) / Math.max(0.0001, ne.lng - sw.lng)) * 20)));
+        const gy = Math.max(1, Math.min(18, Math.floor(((ne.lat - lat) / Math.max(0.0001, ne.lat - sw.lat)) * 20)));
+        return { x: gx, y: gy };
+        }
+
+        // --- REAL-TIME WILDFIRE DANGER & RISK PERCENTAGE MODEL ---
+        function calculateWildfireDanger(tempC, humidityPct, windSpeedKmh) {
+        const tScore = Math.max(0, Math.min(100, ((tempC - 5.0) / 35.0) * 100));
+        const hScore = Math.max(0, Math.min(100, ((85.0 - humidityPct) / 75.0) * 100));
+        const wScore = Math.max(0, Math.min(100, (windSpeedKmh / 90.0) * 100));
+
+        const riskPct = Math.max(0.0, Math.min(99.9, (0.35 * tScore) + (0.40 * hScore) + (0.25 * wScore)));
+        const inDanger = riskPct >= 35.0;
+
+        let level = "LOW";
+        if (riskPct >= 75.0) level = "EXTREME";
+        else if (riskPct >= 60.0) level = "HIGH";
+        else if (riskPct >= 35.0) level = "MODERATE";
+
+        const drivers = [];
+        if (tempC >= 30) drivers.push(`high heat (${tempC.toFixed(1)}°C)`);
+        if (humidityPct <= 30) drivers.push(`dry air (${humidityPct}% RH)`);
+        if (windSpeedKmh >= 40) drivers.push(`strong winds (${windSpeedKmh} km/h)`);
+
+        const driverText = drivers.length > 0
+        ? `Primary drivers: ${drivers.join(', ')}.`
+        : `Conditions stable (${tempC.toFixed(1)}°C, ${humidityPct}% RH, ${windSpeedKmh} km/h wind).`;
+
+        return { riskPct, inDanger, level, driverText };
+        }
+
+        function updateWildfireRiskAssessment() {
+        const tempC = parseFloat(document.getElementById('tempSlider').value);
+        const windSpeedKmh = parseFloat(document.getElementById('windSpeed').value);
+        const humidityPct = parseFloat(document.getElementById('humiditySlider').value);
+
+        const assessment = calculateWildfireDanger(tempC, humidityPct, windSpeedKmh);
+        const card = document.getElementById('wildfireDangerCard');
+        const textEl = document.getElementById('wildfireDangerText');
+        const pctEl = document.getElementById('wildfireRiskPercent');
+        const barEl = document.getElementById('wildfireRiskBar');
+        const driversEl = document.getElementById('wildfireRiskDrivers');
+
+        pctEl.innerText = `${assessment.riskPct.toFixed(1)}%`;
+        barEl.style.width = `${assessment.riskPct.toFixed(1)}%`;
+        driversEl.innerText = assessment.driverText;
+
+        if (assessment.level === "EXTREME") {
+        card.className = "p-2.5 rounded-xl bg-rose-950/50 border border-rose-500/50 space-y-1.5 transition-all";
+        textEl.className = "text-[11px] font-bold text-rose-300 flex items-center gap-1.5";
+        textEl.innerHTML = `<i class="fa-solid fa-fire-flame-curved text-rose-400 animate-pulse"></i> IN WILDFIRE DANGER (EXTREME)`;
+        pctEl.className = "text-xs font-extrabold code-font px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-500/40";
+        barEl.className = "h-full bg-rose-500 transition-all duration-300";
+        } else if (assessment.level === "HIGH") {
+        card.className = "p-2.5 rounded-xl bg-orange-950/50 border border-orange-500/50 space-y-1.5 transition-all";
+        textEl.className = "text-[11px] font-bold text-orange-300 flex items-center gap-1.5";
+        textEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-orange-400"></i> IN WILDFIRE DANGER (HIGH)`;
+        pctEl.className = "text-xs font-extrabold code-font px-2 py-0.5 rounded bg-orange-500/25 text-orange-200 border border-orange-500/40";
+        barEl.className = "h-full bg-orange-500 transition-all duration-300";
+        } else if (assessment.level === "MODERATE") {
+        card.className = "p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/40 space-y-1.5 transition-all";
+        textEl.className = "text-[11px] font-bold text-amber-300 flex items-center gap-1.5";
+        textEl.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-400"></i> ELEVATED FIRE DANGER (MODERATE)`;
+        pctEl.className = "text-xs font-extrabold code-font px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-500/40";
+        barEl.className = "h-full bg-amber-400 transition-all duration-300";
+        } else {
+        card.className = "p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-1.5 transition-all";
+        textEl.className = "text-[11px] font-bold text-emerald-300 flex items-center gap-1.5";
+        textEl.innerHTML = `<i class="fa-solid fa-shield-check text-emerald-400"></i> NO WILDFIRE DANGER (LOW RISK)`;
+        pctEl.className = "text-xs font-extrabold code-font px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-500/40";
+        barEl.className = "h-full bg-emerald-500 transition-all duration-300";
+        }
+
+        return assessment;
+        }
+
+        // --- MODULE A + MODULE F: Interactive Map Modes (Ignite / Water Drop / Firebreak / Chemical Retardant) ---
+        function setInteractionMode(mode) {
+        interactionMode = mode;
+        const modes = {
+        ignite: { id: 'tool-ignite', activeClass: 'bg-rose-500 text-white shadow', hint: 'Click map to ignite fire contour waves.' },
+        water: { id: 'tool-water', activeClass: 'bg-sky-500 text-slate-950 shadow', hint: 'Click directly on burning fire waves to deploy aerial water-bomber drops.' },
+        firebreak: { id: 'tool-firebreak', activeClass: 'bg-amber-500 text-slate-950 shadow', hint: 'Click and drag across the map to bulldoze a firebreak containment trench.' },
+        retardant: { id: 'tool-retardant', activeClass: 'bg-pink-500 text-white shadow', hint: 'Click or drag across the map to drop aerial chemical retardant zones.' }
+        };
+
+        Object.keys(modes).forEach(k => {
+        const btn = document.getElementById(modes[k].id);
+        if (k === mode) {
+        btn.className = `py-2 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all ${modes[k].activeClass}`;
+        } else {
+        btn.className = 'py-2 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center justify-center gap-1.5 transition-all';
+        }
+        });
+        document.getElementById('toolHint').innerText = modes[mode].hint;
+        }
+
+        function setupMapInteractions() {
+        map.on('click', (e) => {
+        if (interactionMode === 'ignite') {
+        if (currentIncidentKey === 'custom' && activeInfraAssets.length === 0) {
+        generateCustomInfrastructure(e.latlng.lat, e.latlng.lng);
+        }
+        igniteFireContourWave(e.latlng.lat, e.latlng.lng, 150);
+        if (cppBackendOnline) {
+        const g = latLngToGrid(e.latlng.lat, e.latlng.lng);
+        const tempVal = parseFloat(document.getElementById('tempSlider').value);
+        fetch(`${CPP_API_BASE}/api/simulate?reset=true&keep_defenses=true&ign_x=${g.x}&ign_y=${g.y}&temp=${tempVal}`).catch(() => {});
+        }
+        } else if (interactionMode === 'water') {
+        deployAerialWaterDrop(e.latlng.lat, e.latlng.lng);
+        } else if (interactionMode === 'retardant') {
+        dropChemicalRetardant(e.latlng.lat, e.latlng.lng);
+        }
+        });
+
+        map.on('mousedown', (e) => {
+        if (interactionMode === 'firebreak') {
+        isDrawingFirebreak = true;
+        map.dragging.disable();
+        currentDrawCoords = [[e.latlng.lat, e.latlng.lng]];
+        currentDrawPolyline = L.polyline(currentDrawCoords, {
+        color: '#fbbf24',
+        weight: 6,
+        dashArray: '10, 6',
+        opacity: 0.95
+        }).addTo(map);
+        } else if (interactionMode === 'retardant') {
+        isDrawingFirebreak = true;
+        map.dragging.disable();
+        dropChemicalRetardant(e.latlng.lat, e.latlng.lng);
+        }
+        });
+
+        map.on('mousemove', (e) => {
+        if (!isDrawingFirebreak) return;
+        if (interactionMode === 'firebreak' && currentDrawPolyline) {
+        currentDrawCoords.push([e.latlng.lat, e.latlng.lng]);
+        currentDrawPolyline.setLatLngs(currentDrawCoords);
+        } else if (interactionMode === 'retardant') {
+        const last = retardantDrops[retardantDrops.length - 1];
+        if (!last || map.distance([last.lat, last.lng], [e.latlng.lat, e.latlng.lng]) > 280) {
+        dropChemicalRetardant(e.latlng.lat, e.latlng.lng);
+        }
+        }
+        });
+
+        map.on('mouseup', () => {
+        if (!isDrawingFirebreak) return;
+        isDrawingFirebreak = false;
+        map.dragging.enable();
+
+        if (interactionMode === 'firebreak' && currentDrawPolyline && currentDrawCoords.length > 1) {
+        currentDrawPolyline.bindTooltip("Containment Firebreak (Fuel = 0%)", { sticky: true });
+        firebreakLines.push({ coords: currentDrawCoords, layer: currentDrawPolyline });
+        syncFirebreakToCpp(currentDrawCoords, 'firebreak');
+        currentDrawPolyline = null;
+        currentDrawCoords = [];
+        }
+        });
+        }
+
+        // --- NEW FEATURE 2 (Module F): Aerial Water-Bomber Drop Implementation ---
+        function deployAerialWaterDrop(lat, lng) {
+        const splashIcon = L.divIcon({
+        className: 'water-drop-splash-wrapper',
+        html: `<div class="water-drop-splash"><i class="fa-solid fa-droplet text-sky-100 text-2xl drop-shadow-[0_0_8px_rgba(2,132,199,0.95)]"></i></div>`,
+        iconSize: [120, 120],
+        iconAnchor: [60, 60]
+        });
+        const splashMarker = L.marker([lat, lng], { icon: splashIcon, interactive: false, zIndexOffset: 1000 }).addTo(map);
+        splashMarker.bindTooltip("Aerial Water-Bomber Drop (Active Cooling)", { sticky: true });
+        waterSplashLayers.push(splashMarker);
+
+        setTimeout(() => {
+        if (map.hasLayer(splashMarker)) map.removeLayer(splashMarker);
+        }, 3500);
+
+        // Shrink or extinguish nearby active wildfire contour waves
+        let dousedInDrop = 0;
+        for (let i = fireStatePoints.length - 1; i >= 0; i--) {
+        const pt = fireStatePoints[i];
+        const distMeters = map.distance([lat, lng], [pt.lat, pt.lng]);
+        if (distMeters < 950) {
+        pt.radius -= 95;
+        dousedInDrop++;
+        if (pt.radius <= 75) {
+        map.removeLayer(pt.marker);
+        activeFireWaves.splice(i, 1);
+        fireStatePoints.splice(i, 1);
+        } else if (pt.marker && pt.marker.getElement()) {
+        const el = pt.marker.getElement();
+        el.style.width = `${pt.radius}px`;
+        el.style.height = `${pt.radius}px`;
+        el.style.marginLeft = `-${pt.radius / 2}px`;
+        el.style.marginTop = `-${pt.radius / 2}px`;
+        }
+        }
+        }
+
+        // Cool nearby smoke nodes
+        smokePlumeNodes.forEach(sn => {
+        if (map.distance([lat, lng], [sn.lat, sn.lng]) < 950) {
+        sn.conc = Math.max(18.0, sn.conc * 0.45);
+        }
+        });
+
+        extinguishedCount += Math.max(1, dousedInDrop);
+        updateMetricsUI();
+
+        if (cppBackendOnline) {
+        const g = latLngToGrid(lat, lng);
+        fetch(`${CPP_API_BASE}/api/suppress?x=${g.x}&y=${g.y}&radius=1`).catch(() => {});
+        }
+        }
+
+        function dropChemicalRetardant(lat, lng) {
+        const dropIcon = L.divIcon({
+        className: 'retardant-drop-node',
+        iconSize: [74, 74],
+        iconAnchor: [37, 37]
+        });
+        const marker = L.marker([lat, lng], { icon: dropIcon }).addTo(map);
+        marker.bindTooltip("Aerial Chemical Retardant Drop (-75% Spread)", { sticky: true });
+        retardantDrops.push({ lat, lng, radiusMeters: 420, marker });
+        syncFirebreakToCpp([[lat, lng]], 'retardant');
+        }
+
+        function syncFirebreakToCpp(coords, type) {
+        if (!cppBackendOnline) return;
+        const step = Math.max(1, Math.floor(coords.length / 8));
+        for (let i = 0; i < coords.length; i += step) {
+        const g = latLngToGrid(coords[i][0], coords[i][1]);
+        fetch(`${CPP_API_BASE}/api/firebreak?type=${type}&x=${g.x}&y=${g.y}&radius=1`).catch(() => {});
+        }
+        }
+
+        function clearAllDefenses() {
+        firebreakLines.forEach(fb => map.removeLayer(fb.layer));
+        firebreakLines = [];
+        retardantDrops.forEach(rd => map.removeLayer(rd.marker));
+        retardantDrops = [];
+        waterSplashLayers.forEach(ws => { if (map.hasLayer(ws)) map.removeLayer(ws); });
+        waterSplashLayers = [];
+        if (cppBackendOnline) {
+        fetch(`${CPP_API_BASE}/api/firebreak?type=clear_all`).catch(() => {});
+        }
+        }
+
+        function evaluateDefenseResistance(lat, lng) {
+        for (const fb of firebreakLines) {
+        for (let i = 0; i < fb.coords.length; i++) {
+        const dist = map.distance([lat, lng], fb.coords[i]);
+        if (dist < 260) return 0.0;
+        }
+        }
+        for (const rd of retardantDrops) {
+        const dist = map.distance([lat, lng], [rd.lat, rd.lng]);
+        if (dist < rd.radiusMeters) return 0.25;
+        }
+        return 1.0;
+        }
+
+        // --- NEW FEATURE 1 (Module E): Wind-Jump Spotting Ember Visual & Ignition ---
+        function launchSpottingEmber(fromLat, fromLng, toLat, toLng) {
+        if (!layerVisibility.embers) {
+        igniteFireContourWave(toLat, toLng, 110);
+        spotFireJumpsCount++;
+        return;
+        }
+
+        const emberIcon = L.divIcon({
+        className: 'ember-spark-node',
+        iconSize: [12, 12],
+        iconAnchor: [6, 6]
+        });
+        const emberMarker = L.marker([fromLat, fromLng], { icon: emberIcon, interactive: false }).addTo(map);
+
+        let frame = 0;
+        const totalFrames = 10;
+        const anim = setInterval(() => {
+        frame++;
+        const t = frame / totalFrames;
+        const curLat = fromLat + (toLat - fromLat) * t;
+        const curLng = fromLng + (toLng - fromLng) * t;
+        emberMarker.setLatLng([curLat, curLng]);
+
+        if (frame >= totalFrames) {
+        clearInterval(anim);
+        if (map.hasLayer(emberMarker)) map.removeLayer(emberMarker);
+        igniteFireContourWave(toLat, toLng, 110);
+        spotFireJumpsCount++;
+        updateMetricsUI();
+        }
+        }, 35);
+        }
+
+        // --- NEW FEATURE 3 (Module G): Dynamic Weather Evolution & Wind Gust Shift ---
+        function triggerWindGustShift() {
+        const curSpeed = parseFloat(document.getElementById('windSpeed').value);
+        const curAngle = parseFloat(document.getElementById('windAngle').value);
+        const curTemp = parseFloat(document.getElementById('tempSlider').value);
+
+        const shiftedSpeed = Math.min(140, Math.max(15, Math.round(curSpeed + (Math.random() * 24 - 6))));
+        const shiftedAngle = Math.round((curAngle + (Math.random() > 0.5 ? 40 : -40) + 360) % 360);
+        const shiftedTemp = Math.min(55, Math.max(-5, parseFloat((curTemp + 1.5).toFixed(1))));
+
+        document.getElementById('windSpeed').value = shiftedSpeed;
+        document.getElementById('windAngle').value = shiftedAngle;
+        document.getElementById('tempSlider').value = shiftedTemp;
+
+        const statusLine = document.getElementById('weatherStatusLine');
+        statusLine.innerText = `Source: Random Wind Change Event | ${currentResolvedPlaceName}`;
+        statusLine.className = "text-[10px] text-amber-300 font-mono leading-snug";
+
+        updateWindUI();
+        updateMetricsUI();
+        }
+
+        function applyAutoWeatherEvolution() {
+        const toggle = document.getElementById('autoWeatherShiftToggle');
+        if (!toggle || !toggle.checked) return;
+
+        const curSpeed = parseFloat(document.getElementById('windSpeed').value);
+        const curAngle = parseFloat(document.getElementById('windAngle').value);
+        const curTemp = parseFloat(document.getElementById('tempSlider').value);
+
+        const nextSpeed = Math.min(140, Math.max(5, Math.round(curSpeed + (Math.random() * 6 - 2.5))));
+        const nextAngle = Math.round((curAngle + (Math.random() * 8 - 4) + 360) % 360);
+        const nextTemp = Math.min(55, parseFloat((curTemp + 0.15).toFixed(1)));
+
+        document.getElementById('windSpeed').value = nextSpeed;
+        document.getElementById('windAngle').value = nextAngle;
+        document.getElementById('tempSlider').value = nextTemp;
+        updateWindUI();
+        }
+
+        // --- NEW FEATURE 4 (Module H): Biome Change Handler ---
+        function onBiomeChange() {
+        const biome = document.getElementById('biomeSelect').value;
+        updateMetricsUI();
+        if (cppBackendOnline) {
+        fetch(`${CPP_API_BASE}/api/weather?biome=${encodeURIComponent(biome)}`).catch(() => {});
+        }
+        }
+
+        // --- NEW FEATURE 5 (Module I): Smart Evacuation Route & Safe-Zone Advisor ---
+        function updateEvacuationAdvisor(windAngleDeg, infraRiskPct) {
+        const safeBearing = Math.round((windAngleDeg + 135) % 360);
+        const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        const dirLabel = directions[Math.round(safeBearing / 45) % 8];
+
+        const badge = document.getElementById('evacStatusBadge');
+        const text = document.getElementById('evacGuidanceText');
+        const card = document.getElementById('evacAdvisorCard');
+
+        if (infraRiskPct >= 55.0) {
+        badge.innerText = "CRITICAL";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40 animate-pulse";
+        card.className = "p-3 rounded-xl bg-rose-950/40 border border-rose-500/45 space-y-1.5";
+        } else if (infraRiskPct >= 20.0) {
+        badge.innerText = "REROUTE ADVISED";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-500/40";
+        card.className = "p-3 rounded-xl bg-amber-950/35 border border-amber-500/40 space-y-1.5";
+        } else {
+        badge.innerText = "CLEAR";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        card.className = "p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35 space-y-1.5";
+        }
+
+        text.innerHTML = `Recommended Escape Vector: <strong class="text-emerald-300 code-font">${safeBearing}° (${dirLabel})</strong> — Upwind/crosswind of Smoke Clouds`;
+
+        // Place or update the pulsing green Safe Assembly Zone marker on the map
+        const basePoint = fireStatePoints.length > 0 ? fireStatePoints[0] : map.getCenter();
+        const safeRad = safeBearing * (Math.PI / 180.0);
+        const safeLat = basePoint.lat + Math.cos(safeRad) * 0.026;
+        const safeLng = basePoint.lng + Math.sin(safeRad) * 0.026;
+
+        if (!safeAssemblyMarker) {
+        const safeIcon = L.divIcon({
+        className: 'safe-zone-beacon',
+        html: `<i class="fa-solid fa-shield-heart"></i>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+        });
+        safeAssemblyMarker = L.marker([safeLat, safeLng], { icon: safeIcon })
+        .addTo(map)
+        .bindTooltip(`Safe Assembly Zone (${safeBearing}° ${dirLabel})`, { sticky: true });
+        } else {
+        safeAssemblyMarker.setLatLng([safeLat, safeLng]);
+        safeAssemblyMarker.setTooltipContent(`Safe Assembly Zone (${safeBearing}° ${dirLabel})`);
+        }
+        }
+
+        // --- NEW FEATURE 6 (Module J): Simulation Speed & Timeline Snapshot Scrubber ---
+        function setSimulationSpeed(mult) {
+        simSpeedMultiplier = mult;
+        [1, 2, 4].forEach(s => {
+        const btn = document.getElementById(`spd-${s}`);
+        btn.className = (s === mult)
+        ? "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500 text-white"
+        : "px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white";
+        });
+
+        if (isSimulating) {
+        clearInterval(simTimer);
+        simTimer = setInterval(stepSimulationOnce, Math.round(400 / simSpeedMultiplier));
+        }
+        }
+
+        function scrubTelemetrySnapshot() {
+        const scrubber = document.getElementById('timelineScrubber');
+        const idx = parseInt(scrubber.value, 10);
+        const snap = telemetryHistory[idx];
+        if (!snap) return;
+
+        document.getElementById('scrubberLabel').innerText = `Step ${idx + 1} / ${telemetryHistory.length}`;
+        document.getElementById('metricArea').innerText = `${snap.burnedAreaHa} ha`;
+        document.getElementById('metricSlope').innerText = snap.maxSlope;
+        document.getElementById('metricVel').innerText = `${snap.velocityKmh} km/h`;
+        document.getElementById('metricRisk').innerText = snap.riskPercent;
+        document.getElementById('metricInfraRisk').innerText = `${snap.infraRiskPercent}% (${snap.threatenedAssets})`;
+        document.getElementById('metricAqi').innerText = `${snap.aqi} (${snap.aqiCat || 'Tracked'})`;
+        document.getElementById('metricSpotFires').innerText = `${snap.spotFires} Jumps`;
+        document.getElementById('metricExtinguished').innerText = `${snap.extinguishedCount} Doused`;
+        }
+
+        // Reverse-geocode coordinates into a readable city/region name
+        async function resolvePlaceName(lat, lng) {
+        try {
+        const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(4)}&lon=${lng.toFixed(4)}`);
+        if (!resp.ok) return `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+        const data = await resp.json();
+        const addr = data.address || {};
+        const city = addr.city || addr.town || addr.village || addr.county || addr.state_district;
+        const state = addr.state || addr.region;
+        const country = addr.country_code ? addr.country_code.toUpperCase() : addr.country;
+        const parts = [city, state, country].filter(Boolean);
+        return parts.length > 0 ? parts.join(', ') : `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+        } catch (_) {
+        return `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+        }
+        }
+
+        // --- MODULE B: Real-Time Weather API Integration ---
+        async function fetchLiveWeatherAPI(targetLat = null, targetLng = null, labelPrefix = null) {
+        const btn = document.getElementById('btnFetchWeather');
+        const statusLine = document.getElementById('weatherStatusLine');
+        const owmKey = document.getElementById('owmApiKey').value.trim();
+
+        const center = (targetLat !== null && targetLng !== null)
+        ? { lat: targetLat, lng: targetLng }
+        : map.getCenter();
+
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Syncing...`;
+        btn.disabled = true;
+
+        try {
+        let speedKmh, windDeg, humidityPct, tempC, sourceName;
+        const placePromise = resolvePlaceName(center.lat, center.lng);
+
+        if (owmKey) {
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${center.lat.toFixed(4)}&lon=${center.lng.toFixed(4)}&units=metric&appid=${encodeURIComponent(owmKey)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("OpenWeatherMap key rejected");
+        const data = await resp.json();
+        speedKmh = Math.min(140, Math.round((data.wind.speed || 0) * 3.6));
+        windDeg = Math.round(data.wind.deg || 0);
+        humidityPct = Math.max(5, Math.min(100, Math.round(data.main.humidity || 30)));
+        tempC = parseFloat((data.main.temp || 25).toFixed(1));
+        sourceName = "OpenWeatherMap Live";
+        } else {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${center.lat.toFixed(4)}&longitude=${center.lng.toFixed(4)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("Weather API unreachable");
+        const data = await resp.json();
+        const cur = data.current;
+        speedKmh = Math.min(140, Math.round(cur.wind_speed_10m || 20));
+        windDeg = Math.round(cur.wind_direction_10m || 180);
+        humidityPct = Math.max(5, Math.min(100, Math.round(cur.relative_humidity_2m || 35)));
+        tempC = parseFloat((cur.temperature_2m || 24).toFixed(1));
+        sourceName = "Open-Meteo Live";
+        }
+
+        const resolvedPlace = await placePromise;
+        currentResolvedPlaceName = labelPrefix ? `${labelPrefix} (${resolvedPlace})` : resolvedPlace;
+
+        document.getElementById('tempSlider').value = Math.max(-10, Math.min(55, tempC));
+        document.getElementById('windSpeed').value = speedKmh;
+        document.getElementById('windAngle').value = windDeg;
+        document.getElementById('humiditySlider').value = humidityPct;
+
+        statusLine.innerText = `Source: ${sourceName} | ${currentResolvedPlaceName}`;
+        statusLine.className = "text-[10px] text-emerald-400 font-mono leading-snug";
+
+        const assessment = updateWindUI();
+
+        if (cppBackendOnline) {
+        fetch(`${CPP_API_BASE}/api/weather?speed=${speedKmh}&angle=${windDeg}&humidity=${humidityPct}&temp=${tempC}&lat=${center.lat.toFixed(4)}&lng=${center.lng.toFixed(4)}&location=${encodeURIComponent(currentResolvedPlaceName)}&source=${encodeURIComponent(sourceName)}`).catch(() => {});
+        }
+
+        return { speedKmh, windDeg, humidityPct, tempC, resolvedPlace, assessment };
+        } catch (err) {
+        statusLine.innerText = `Weather Sync Error: ${err.message}`;
+        statusLine.className = "text-[10px] text-rose-400 font-mono leading-snug";
+        return null;
+        } finally {
+        btn.innerHTML = `<i class="fa-solid fa-rotate mr-1"></i> Sync Live`;
+        btn.disabled = false;
+        }
+        }
+
+        // --- CUSTOM TERRAIN SANDBOX: REAL-TIME LIVE GPS LOCATION & RISK ---
+        function activateCustomSandboxLiveLocation() {
+        const banner = document.getElementById('scenarioBanner');
+        const statusLine = document.getElementById('weatherStatusLine');
+
+        banner.innerHTML = `
+        <strong class="text-cyan-400 block mb-1"><i class="fa-solid fa-location-crosshairs fa-spin mr-1"></i> My Live Location — Acquiring Live GPS...</strong>
+        Requesting real-time location access to load your local satellite terrain, live weather values, and wildfire risk percentage.
+        `;
+        statusLine.innerText = "Source: Requesting Browser Geolocation...";
+        statusLine.className = "text-[10px] text-cyan-400 font-mono leading-snug";
+
+        const applyLiveCoordinates = async (lat, lng, accuracyMeters, isFallback = false) => {
+        INCIDENTS.custom.lat = lat;
+        INCIDENTS.custom.lng = lng;
+
+        if (userLocationMarker) {
+        map.removeLayer(userLocationMarker);
+        }
+
+        const gpsIcon = L.divIcon({
+        className: 'user-gps-beacon',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+        });
+
+        userLocationMarker = L.marker([lat, lng], { icon: gpsIcon })
+        .addTo(map)
+        .bindPopup(`<strong>Your Real-Time Location</strong><br>Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)}${accuracyMeters ? `<br>Accuracy: ±${accuracyMeters}m` : ''}`)
+        .openPopup();
+
+        map.flyTo([lat, lng], 13, { duration: 1.4 });
+        generateCustomInfrastructure(lat, lng);
+
+        const liveData = await fetchLiveWeatherAPI(lat, lng, isFallback ? "Approx. Location" : "Live GPS");
+
+        if (liveData) {
+        const { resolvedPlace, tempC, humidityPct, speedKmh, assessment } = liveData;
+        const dangerBadge = assessment.inDanger
+        ? `<span class="text-rose-400 font-bold">IN WILDFIRE DANGER (${assessment.riskPct.toFixed(1)}% Risk)</span>`
+        : `<span class="text-emerald-400 font-bold">NO WILDFIRE DANGER (${assessment.riskPct.toFixed(1)}% Risk)</span>`;
+
+        banner.innerHTML = `
+        <div class="flex justify-between items-start gap-2 mb-1">
+        <strong class="text-cyan-400"><i class="fa-solid fa-location-dot mr-1"></i> ${resolvedPlace}</strong>
+        <button onclick="activateCustomSandboxLiveLocation()" class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 shrink-0">
+        <i class="fa-solid fa-crosshairs mr-1"></i> Refresh GPS
+        </button>
+        </div>
+        <div class="text-[11px] text-slate-300 space-y-1">
+        <div>Coords: <span class="code-font text-slate-200">${lat.toFixed(4)}°, ${lng.toFixed(4)}°</span> | Temp: <span class="text-orange-400 font-semibold">${tempC.toFixed(1)}°C</span> | RH: <span class="text-sky-400 font-semibold">${humidityPct}%</span> | Wind: <span class="text-cyan-400 font-semibold">${speedKmh} km/h</span></div>
+        <div>Live Status: ${dangerBadge}</div>
+        <div class="text-[10px] text-slate-400 pt-0.5">Click anywhere on your local map to ignite a wildfire simulation.</div>
+        </div>
+        `;
+        }
+        };
+
+        if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+        (pos) => {
+        applyLiveCoordinates(
+        pos.coords.latitude,
+        pos.coords.longitude,
+        Math.round(pos.coords.accuracy),
+        false
+        );
+        },
+        async () => {
+        try {
+        const ipResp = await fetch('https://get.geojs.io/v1/ip/geo.json');
+        const ipData = await ipResp.json();
+        if (ipData && ipData.latitude && ipData.longitude) {
+        applyLiveCoordinates(parseFloat(ipData.latitude), parseFloat(ipData.longitude), null, true);
+        return;
+        }
+        } catch (_) {}
+        const center = map.getCenter();
+        applyLiveCoordinates(center.lat, center.lng, null, true);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+        } else {
+        const center = map.getCenter();
+        applyLiveCoordinates(center.lat, center.lng, null, true);
+        }
+        }
+
+        // --- MODULE C: Infrastructure Risk Index & Vector Overlays ---
+        function generateCustomInfrastructure(lat, lng) {
+        INCIDENTS.custom.infrastructure = [
+        { name: "Local Residential District", type: "residential", lat: lat + 0.015, lng: lng + 0.018 },
+        { name: "Suburban Foothill Homes", type: "residential", lat: lat - 0.018, lng: lng + 0.012 },
+        { name: "Regional 115kV Transmission Corridor", type: "power", lat: lat + 0.022, lng: lng - 0.020, endLat: lat - 0.020, endLng: lng + 0.024 },
+        { name: "Primary Arterial Evacuation Route", type: "evac", lat: lat - 0.012, lng: lng - 0.028, endLat: lat + 0.014, endLng: lng + 0.028 }
+        ];
+        renderInfrastructureOverlay();
+        }
+
+        function renderInfrastructureOverlay() {
+        infraLayerGroup.clearLayers();
+        activeInfraAssets = [];
+
+        const list = INCIDENTS[currentIncidentKey].infrastructure || [];
+        list.forEach(item => {
+        let layer, centerLatLng;
+        if (item.type === 'residential') {
+        centerLatLng = [item.lat, item.lng];
+        layer = L.circle(centerLatLng, {
+        radius: 650,
+        color: '#38bdf8',
+        fillColor: '#0284c7',
+        fillOpacity: 0.22,
+        weight: 2
+        }).addTo(infraLayerGroup);
+
+        const icon = L.divIcon({
+        className: 'infra-badge',
+        html: `<div class="w-6 h-6 rounded-full bg-sky-600 flex items-center justify-center"><i class="fa-solid fa-house"></i></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+        });
+        L.marker(centerLatLng, { icon }).bindTooltip(`Residential Zone: ${item.name}`).addTo(infraLayerGroup);
+        } else if (item.type === 'power') {
+        const lineCoords = [[item.lat, item.lng], [item.endLat, item.endLng]];
+        centerLatLng = [(item.lat + item.endLat) / 2, (item.lng + item.endLng) / 2];
+        layer = L.polyline(lineCoords, {
+        color: '#facc15',
+        weight: 4,
+        dashArray: '8, 6'
+        }).bindTooltip(`Power Grid: ${item.name}`).addTo(infraLayerGroup);
+
+        const icon = L.divIcon({
+        className: 'infra-badge',
+        html: `<div class="w-6 h-6 rounded-full bg-yellow-500 text-slate-950 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+        });
+        L.marker(centerLatLng, { icon }).bindTooltip(`Power Grid: ${item.name}`).addTo(infraLayerGroup);
+        } else if (item.type === 'evac') {
+        const lineCoords = [[item.lat, item.lng], [item.endLat, item.endLng]];
+        centerLatLng = [(item.lat + item.endLat) / 2, (item.lng + item.endLng) / 2];
+        layer = L.polyline(lineCoords, {
+        color: '#34d399',
+        weight: 5
+        }).bindTooltip(`Evacuation Corridor: ${item.name}`).addTo(infraLayerGroup);
+
+        const icon = L.divIcon({
+        className: 'infra-badge',
+        html: `<div class="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center"><i class="fa-solid fa-route"></i></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+        });
+        L.marker(centerLatLng, { icon }).bindTooltip(`Evacuation Corridor: ${item.name}`).addTo(infraLayerGroup);
+        }
+
+        activeInfraAssets.push({
+        ...item,
+        centerLatLng,
+        layer,
+        status: 'SAFE',
+        minDistanceKm: 99.9
+        });
+        });
+        }
+
+        function evaluateInfrastructureRisk() {
+        const listEl = document.getElementById('infraStatusList');
+        if (activeInfraAssets.length === 0) {
+        listEl.innerHTML = `<span class="text-slate-500">Click map in Custom Sandbox to auto-place local infrastructure.</span>`;
+        return { infraRiskPct: 0.0, threatenedCount: 0 };
+        }
+
+        let totalThreatScore = 0;
+        let threatenedCount = 0;
+        let htmlRows = '';
+
+        activeInfraAssets.forEach(asset => {
+        let minMeters = Infinity;
+        fireStatePoints.forEach(fp => {
+        const d = map.distance(asset.centerLatLng, [fp.lat, fp.lng]);
+        if (d < minMeters) minMeters = d;
+        });
+
+        const distKm = minMeters === Infinity ? 99.9 : (minMeters / 1000);
+        asset.minDistanceKm = distKm;
+
+        let statusBadge = `<span class="text-emerald-400 font-bold">SAFE</span>`;
+        if (distKm < 0.9) {
+        asset.status = 'CRITICAL';
+        threatenedCount++;
+        totalThreatScore += 1.0;
+        statusBadge = `<span class="text-rose-400 font-bold animate-pulse">CRITICAL (${distKm.toFixed(1)} km)</span>`;
+        if (asset.layer && asset.layer.setStyle) asset.layer.setStyle({ color: '#f43f5e' });
+        } else if (distKm < 2.6) {
+        asset.status = 'THREATENED';
+        threatenedCount++;
+        totalThreatScore += 0.55;
+        statusBadge = `<span class="text-amber-400 font-bold">THREATENED (${distKm.toFixed(1)} km)</span>`;
+        if (asset.layer && asset.layer.setStyle) asset.layer.setStyle({ color: '#f59e0b' });
+        } else {
+        asset.status = 'SAFE';
+        }
+
+        htmlRows += `<div class="flex justify-between items-center">
+        <span class="truncate max-w-[210px] text-slate-300">${asset.name}</span>
+        ${statusBadge}
+        </div>`;
+        });
+
+        listEl.innerHTML = htmlRows;
+        const infraRiskPct = Math.min(99.9, (totalThreatScore / activeInfraAssets.length) * 100);
+        return { infraRiskPct, threatenedCount };
+        }
+
+        // --- MODULE D: Smoke Plume Dispersion Modeling ---
+        function spawnSmokePlumeParticle(lat, lng, radius, conc) {
+        if (smokePlumeNodes.length > 40) {
+        const oldest = smokePlumeNodes.shift();
+        map.removeLayer(oldest.marker);
+        }
+
+        const smokeIcon = L.divIcon({
+        className: 'smoke-plume-node',
+        iconSize: [radius, radius],
+        iconAnchor: [radius / 2, radius / 2]
+        });
+
+        const marker = L.marker([lat, lng], { icon: smokeIcon, interactive: false });
+        if (layerVisibility.smoke) marker.addTo(map);
+
+        smokePlumeNodes.push({ lat, lng, radius, conc, marker });
+        }
+
+        function updateSmokeDispersion(windSpeed, windRad, humidity) {
+        const latAdvect = Math.cos(windRad) * (windSpeed * 0.00048 + 0.002);
+        const lngAdvect = Math.sin(windRad) * (windSpeed * 0.00048 + 0.002);
+        const humidityScrubbing = Math.max(0.55, 1.0 - (humidity / 220.0));
+
+        fireStatePoints.forEach((fp, idx) => {
+        if (idx % 2 === 0 && simulationStepCount < MAX_SIMULATION_STEPS) {
+        const jitterLat = (Math.random() - 0.5) * 0.003;
+        const jitterLng = (Math.random() - 0.5) * 0.003;
+        spawnSmokePlumeParticle(
+        fp.lat + latAdvect * 0.6 + jitterLat,
+        fp.lng + lngAdvect * 0.6 + jitterLng,
+        130,
+        (180 + windSpeed * 2.4) * humidityScrubbing
+        );
+        }
+        });
+
+        let peakPm25 = 18.0;
+        smokePlumeNodes.forEach(sn => {
+        sn.lat += latAdvect;
+        sn.lng += lngAdvect;
+        sn.radius += 18;
+        sn.conc = Math.max(18.0, sn.conc * 0.90);
+        if (sn.conc > peakPm25) peakPm25 = sn.conc;
+
+        if (sn.marker) {
+        sn.marker.setLatLng([sn.lat, sn.lng]);
+        const el = sn.marker.getElement();
+        if (el) {
+        el.style.width = `${sn.radius}px`;
+        el.style.height = `${sn.radius}px`;
+        el.style.marginLeft = `-${sn.radius / 2}px`;
+        el.style.marginTop = `-${sn.radius / 2}px`;
+        }
+        }
+        });
+
+        const aqi = Math.min(500, Math.round(peakPm25 * 0.68));
+        let aqiCat = "Good";
+        if (aqi > 300) aqiCat = "Hazardous";
+        else if (aqi > 200) aqiCat = "Very Unhealthy";
+        else if (aqi > 150) aqiCat = "Unhealthy";
+        else if (aqi > 100) aqiCat = "Sensitive";
+        else if (aqi > 50) aqiCat = "Moderate";
+
+        return { peakPm25: Math.round(peakPm25), aqi, aqiCat };
+        }
+
+        function toggleLayer(layerKey) {
+        layerVisibility[layerKey] = !layerVisibility[layerKey];
+        const btnMap = {
+        infra: { id: 'btn-layer-infra', on: 'bg-amber-500/20 text-amber-300 border border-amber-500/40' },
+        smoke: { id: 'btn-layer-smoke', on: 'bg-slate-700/60 text-slate-200 border border-slate-500/40' },
+        wind: { id: 'btn-layer-wind', on: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' },
+        embers: { id: 'btn-layer-embers', on: 'bg-orange-500/20 text-orange-300 border border-orange-500/40' }
+        };
+        const btn = document.getElementById(btnMap[layerKey].id);
+        btn.className = layerVisibility[layerKey]
+        ? `px-3 py-2 rounded-xl text-xs font-medium transition-all ${btnMap[layerKey].on}`
+        : 'px-3 py-2 rounded-xl text-xs font-medium transition-all bg-slate-900/50 text-slate-500 border border-slate-800';
+
+        if (layerKey === 'infra') {
+        if (layerVisibility.infra) infraLayerGroup.addTo(map);
+        else map.removeLayer(infraLayerGroup);
+        } else if (layerKey === 'smoke') {
+        smokePlumeNodes.forEach(sn => {
+        if (layerVisibility.smoke) sn.marker.addTo(map);
+        else map.removeLayer(sn.marker);
+        });
+        } else if (layerKey === 'wind') {
+        renderWindVectorGrid();
+        }
+        }
 
         function setTileProvider(type) {
         map.removeLayer(currentTileLayer);
@@ -301,9 +1853,9 @@
         ['sat', 'topo', 'dark'].forEach(m => {
         const btn = document.getElementById(`btn-mode-${m}`);
         if (m === type) {
-        btn.className = "px-4 py-2 rounded-xl text-xs font-medium transition-all bg-rose-500 text-white shadow-lg";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-medium transition-all bg-rose-500 text-white shadow-lg";
         } else {
-        btn.className = "px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-all";
         }
         });
         }
@@ -315,39 +1867,87 @@
         currentIncidentStartTime = new Date(incident.startTime);
         simulationStepCount = 0;
 
+        if (userLocationMarker && currentIncidentKey !== 'custom') {
+        map.removeLayer(userLocationMarker);
+        userLocationMarker = null;
+        }
+
+        // Set all 4 meteorological bars + vegetation fuel biome
+        document.getElementById('tempSlider').value = incident.temp;
         document.getElementById('windSpeed').value = incident.windSpeed;
         document.getElementById('windAngle').value = incident.windAngle;
+        document.getElementById('humiditySlider').value = incident.humidity;
+        document.getElementById('biomeSelect').value = incident.biome || "timber";
+
+        currentResolvedPlaceName = incident.placeLabel;
+        const statusLine = document.getElementById('weatherStatusLine');
+        statusLine.innerText = `Source: Scenario Preset | ${incident.placeLabel}`;
+        statusLine.className = "text-[10px] text-slate-400 font-mono leading-snug";
+
         document.getElementById('scenarioBanner').innerHTML = `
         <strong class="text-rose-400 block mb-1">${incident.name}</strong>
         ${incident.desc}
         `;
 
+        clearAllDefenses();
         updateWindUI();
         resetFireSimulation();
+        renderInfrastructureOverlay();
 
-        map.flyTo([incident.lat, incident.lng], incident.zoom, { duration: 1.5 });
-
+        if (currentIncidentKey === 'custom') {
+        activateCustomSandboxLiveLocation();
+        } else {
+        map.flyTo([incident.lat, incident.lng], incident.zoom, { duration: 1.4 });
         setTimeout(() => {
         igniteFireContourWave(incident.lat, incident.lng, 180);
-        }, 800);
+        if (cppBackendOnline) {
+        fetch(`${CPP_API_BASE}/api/simulate?reset=true&ign_x=10&ign_y=10&speed=${incident.windSpeed}&angle=${incident.windAngle}&humidity=${incident.humidity}&temp=${incident.temp}&biome=${incident.biome}`).catch(() => {});
+        }
+        }, 700);
+        }
+        }
+
+        function onManualWeatherChange() {
+        const tempVal = parseFloat(document.getElementById('tempSlider').value).toFixed(1);
+        const statusLine = document.getElementById('weatherStatusLine');
+        statusLine.innerText = `Source: Custom Manual | ${currentResolvedPlaceName}`;
+        statusLine.className = "text-[10px] text-amber-300 font-mono leading-snug";
+
+        updateWindUI();
+        updateMetricsUI();
+
+        if (cppBackendOnline) {
+        const spd = document.getElementById('windSpeed').value;
+        const deg = document.getElementById('windAngle').value;
+        const hum = document.getElementById('humiditySlider').value;
+        const biome = document.getElementById('biomeSelect').value;
+        fetch(`${CPP_API_BASE}/api/weather?speed=${spd}&angle=${deg}&humidity=${hum}&temp=${tempVal}&biome=${biome}&source=Custom%20Manual`).catch(() => {});
+        }
         }
 
         function updateWindUI() {
+        const temp = parseFloat(document.getElementById('tempSlider').value);
         const spd = document.getElementById('windSpeed').value;
         const deg = document.getElementById('windAngle').value;
+        const hum = document.getElementById('humiditySlider').value;
 
+        document.getElementById('tempLabel').innerText = `${temp.toFixed(1)}°C`;
         document.getElementById('windSpeedLabel').innerText = `${spd} km/h`;
+        document.getElementById('humidityLabel').innerText = `${hum}%`;
 
         const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
         const dirIndex = Math.round(deg / 45) % 8;
         document.getElementById('windAngleLabel').innerText = `${deg}° (${directions[dirIndex]})`;
 
         renderWindVectorGrid();
+        return updateWildfireRiskAssessment();
         }
 
         function renderWindVectorGrid() {
         windVectorMarkers.forEach(m => map.removeLayer(m));
         windVectorMarkers = [];
+
+        if (!layerVisibility.wind) return;
 
         const bounds = map.getBounds();
         const southWest = bounds.getSouthWest();
@@ -358,8 +1958,8 @@
 
         const windAngleDeg = parseFloat(document.getElementById('windAngle').value);
 
-        for (let lat = southWest.lat + latStep/2; lat < northEast.lat; lat += latStep) {
-        for (let lng = southWest.lng + lngStep/2; lng < northEast.lng; lng += lngStep) {
+        for (let lat = southWest.lat + latStep / 2; lat < northEast.lat; lat += latStep) {
+        for (let lng = southWest.lng + lngStep / 2; lng < northEast.lng; lng += lngStep) {
         const arrowIcon = L.divIcon({
         className: 'wind-vector-icon',
         html: `<i class="fa-solid fa-location-arrow" style="transform: rotate(${windAngleDeg - 45}deg);"></i>`,
@@ -374,7 +1974,6 @@
         }
 
         function igniteFireContourWave(lat, lng, initialRadius) {
-        // PERFORMANCE CAP: Limit max active DOM fire nodes to prevent memory and UI lag
         if (activeFireWaves.length > 35) {
         const oldWave = activeFireWaves.shift();
         map.removeLayer(oldWave);
@@ -400,22 +1999,36 @@
         }
 
         simulationStepCount++;
+        applyAutoWeatherEvolution();
+
+        const tempC = parseFloat(document.getElementById('tempSlider').value);
         const windSpeed = parseFloat(document.getElementById('windSpeed').value);
         const windAngleDeg = parseFloat(document.getElementById('windAngle').value);
+        const humidity = parseFloat(document.getElementById('humiditySlider').value);
+        const biome = document.getElementById('biomeSelect').value;
+        const biomeMult = BIOME_MULTIPLIERS[biome] || 1.0;
         const windRad = windAngleDeg * (Math.PI / 180.0);
+
+        if (cppBackendOnline) {
+        fetch(`${CPP_API_BASE}/api/simulate?speed=${windSpeed}&angle=${windAngleDeg}&humidity=${humidity}&temp=${tempC}&biome=${biome}&spotting=${layerVisibility.embers}`).catch(() => {});
+        }
 
         const lifeCycleProgress = simulationStepCount / MAX_SIMULATION_STEPS;
         const decayFactor = Math.sin(lifeCycleProgress * Math.PI);
+        const humidityDamping = Math.max(0.20, 1.0 - (humidity / 125.0));
+        const tempMultiplier = Math.max(0.65, 1.0 + ((tempC - 25.0) * 0.015));
 
-        const effectiveWindSpeed = windSpeed * Math.max(0.05, decayFactor);
+        const effectiveWindSpeed = windSpeed * Math.max(0.05, decayFactor) * humidityDamping * tempMultiplier * biomeMult;
 
-        const latOffset = Math.cos(windRad) * (effectiveWindSpeed * 0.00025);
-        const lngOffset = Math.sin(windRad) * (effectiveWindSpeed * 0.00025);
+        const latOffset = Math.cos(windRad) * (effectiveWindSpeed * 0.00028);
+        const lngOffset = Math.sin(windRad) * (effectiveWindSpeed * 0.00028);
 
         let newPoints = [];
+        let spotCandidates = [];
 
         fireStatePoints.forEach(pt => {
-        pt.radius += (6 + (effectiveWindSpeed * 0.25));
+        const localFuel = evaluateDefenseResistance(pt.lat, pt.lng);
+        pt.radius += (5 + (effectiveWindSpeed * 0.26)) * Math.max(0.15, localFuel);
 
         if (pt.marker && pt.marker.getElement()) {
         const el = pt.marker.getElement();
@@ -425,10 +2038,25 @@
         el.style.marginTop = `-${pt.radius / 2}px`;
         }
 
-        if (pt.radius > 220 && decayFactor > 0.1 && fireStatePoints.length < 30) {
-        let newLat = pt.lat + latOffset;
-        let newLng = pt.lng + lngOffset;
-        newPoints.push({ lat: newLat, lng: newLng, radius: 100 });
+        if (pt.radius > 215 && decayFactor > 0.1 && fireStatePoints.length < 30) {
+        const candidateLat = pt.lat + latOffset;
+        const candidateLng = pt.lng + lngOffset;
+        const targetFuel = evaluateDefenseResistance(candidateLat, candidateLng);
+
+        if (targetFuel > 0.0 && Math.random() <= targetFuel) {
+        newPoints.push({ lat: candidateLat, lng: candidateLng, radius: 100 });
+        }
+        }
+
+        // Module E: High-wind ember spotting jump across firebreaks
+        if (windSpeed >= 50 && humidity < 50 && decayFactor > 0.2 && fireStatePoints.length < 28 && Math.random() < 0.08) {
+        const jumpMult = 2.4 + (windSpeed / 60.0);
+        const spotLat = pt.lat + Math.cos(windRad) * (0.004 * jumpMult) + (Math.random() - 0.5) * 0.003;
+        const spotLng = pt.lng + Math.sin(windRad) * (0.004 * jumpMult) + (Math.random() - 0.5) * 0.003;
+        const landingFuel = evaluateDefenseResistance(spotLat, spotLng);
+        if (landingFuel >= 0.5 && spotCandidates.length < 1) {
+        spotCandidates.push({ fromLat: pt.lat, fromLng: pt.lng, toLat: spotLat, toLng: spotLng });
+        }
         }
         });
 
@@ -436,11 +2064,15 @@
         igniteFireContourWave(nPt.lat, nPt.lng, nPt.radius);
         });
 
+        spotCandidates.forEach(sc => {
+        launchSpottingEmber(sc.fromLat, sc.fromLng, sc.toLat, sc.toLng);
+        });
+
         updateMetricsUI();
 
         if (simulationStepCount >= MAX_SIMULATION_STEPS && isSimulating) {
         toggleSimulation();
-        document.getElementById('scenarioBanner').innerHTML += `<br><span class="text-emerald-400 font-bold">[Wildfires Stopped]</span>`;
+        document.getElementById('scenarioBanner').innerHTML += `<br><span class="text-emerald-400 font-bold">[Wildfires Stopped & Contained]</span>`;
         }
         }
 
@@ -455,12 +2087,12 @@
         if (isSimulating) {
         playText.innerText = "Pause Contour Simulation";
         playIcon.className = "fa-solid fa-pause";
-        mainBtn.className = "w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 transition-all";
-        simTimer = setInterval(stepSimulationOnce, 400); // Slightly smoother 400ms tick
+        mainBtn.className = "flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 transition-all";
+        simTimer = setInterval(stepSimulationOnce, Math.round(400 / simSpeedMultiplier));
         } else {
         playText.innerText = "Resume Contour Simulation";
         playIcon.className = "fa-solid fa-play";
-        mainBtn.className = "w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-600 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 transition-all";
+        mainBtn.className = "flex-1 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-600 text-white font-bold text-sm shadow-lg shadow-rose-950/50 flex items-center justify-center gap-2 transition-all";
         clearInterval(simTimer);
         }
         }
@@ -470,55 +2102,111 @@
         activeFireWaves.forEach(w => map.removeLayer(w));
         activeFireWaves = [];
         fireStatePoints = [];
+
+        smokePlumeNodes.forEach(sn => map.removeLayer(sn.marker));
+        smokePlumeNodes = [];
+
+        if (safeAssemblyMarker) {
+        map.removeLayer(safeAssemblyMarker);
+        safeAssemblyMarker = null;
+        }
+
         telemetryHistory = [];
         simulationStepCount = 0;
+        spotFireJumpsCount = 0;
+        extinguishedCount = 0;
+
+        const scrubber = document.getElementById('timelineScrubber');
+        scrubber.max = 0;
+        scrubber.value = 0;
+        document.getElementById('scrubberLabel').innerText = "Live";
+        document.getElementById('stepCounterBadge').innerText = `Step 0 / ${MAX_SIMULATION_STEPS}`;
 
         currentIncidentStartTime = new Date(INCIDENTS[currentIncidentKey].startTime);
         const incident = INCIDENTS[currentIncidentKey];
+        if (currentIncidentKey !== 'custom') {
         document.getElementById('scenarioBanner').innerHTML = `
         <strong class="text-rose-400 block mb-1">${incident.name}</strong>
         ${incident.desc}
         `;
+        }
+        renderInfrastructureOverlay();
         updateMetricsUI();
         }
 
         function updateMetricsUI() {
         const count = fireStatePoints.length;
+        const tempNum = parseFloat(document.getElementById('tempSlider').value);
         const windSpeedNum = parseFloat(document.getElementById('windSpeed').value);
         const windAngleDeg = parseFloat(document.getElementById('windAngle').value);
+        const humidityNum = parseFloat(document.getElementById('humiditySlider').value);
+        const biome = document.getElementById('biomeSelect').value;
+        const biomeMult = BIOME_MULTIPLIERS[biome] || 1.0;
 
         const lifeCycleProgress = simulationStepCount / MAX_SIMULATION_STEPS;
         const decayFactor = Math.sin(lifeCycleProgress * Math.PI);
+        const humidityDamping = Math.max(0.20, 1.0 - (humidityNum / 125.0));
+        const tempMultiplier = Math.max(0.65, 1.0 + ((tempNum - 25.0) * 0.015));
 
         const windRad = windAngleDeg * (Math.PI / 180.0);
         const vectorMultiplier = 1.0 + Math.abs(Math.cos(windRad)) * 0.5;
-        const incidentAreaFactor = (windSpeedNum * 0.4 + 15.0) * vectorMultiplier;
+        const incidentAreaFactor = (windSpeedNum * 0.4 + 15.0) * vectorMultiplier * humidityDamping * tempMultiplier * biomeMult;
         const area = Math.round(count * incidentAreaFactor * Math.max(0.2, decayFactor));
 
         const velocity = (simulationStepCount === 0 || simulationStepCount >= MAX_SIMULATION_STEPS) ? 0.0 :
-        Math.max(0.0, (windSpeedNum * decayFactor + (Math.random() * 2.0 - 1.0))).toFixed(1);
+        Math.max(0.0, (windSpeedNum * decayFactor * humidityDamping * tempMultiplier * biomeMult + (Math.random() * 1.8 - 0.9))).toFixed(1);
 
         const maxSlope = (1.4 + Math.min(count * 0.12, 4.8)).toFixed(2);
 
-        const risk = simulationStepCount >= MAX_SIMULATION_STEPS ? "0.0 (Wildfires stopped)" :
-        Math.min(99.9, (Math.log1p(count) * 18.5 * decayFactor).toFixed(1)) + "%";
+        const risk = simulationStepCount >= MAX_SIMULATION_STEPS ? "0.0%" :
+        Math.min(99.9, (Math.log1p(count) * 18.5 * decayFactor * humidityDamping * tempMultiplier * biomeMult).toFixed(1)) + "%";
 
+        const infraStats = evaluateInfrastructureRisk();
+        updateEvacuationAdvisor(windAngleDeg, infraStats.infraRiskPct);
+
+        const smokeStats = count > 0
+        ? updateSmokeDispersion(windSpeedNum, windRad, humidityNum)
+        : { peakPm25: 18, aqi: 18, aqiCat: "Good" };
+
+        document.getElementById('stepCounterBadge').innerText = `Step ${simulationStepCount} / ${MAX_SIMULATION_STEPS}`;
         document.getElementById('metricArea').innerText = `${area} ha`;
         document.getElementById('metricSlope').innerText = maxSlope;
         document.getElementById('metricVel').innerText = `${velocity} km/h`;
         document.getElementById('metricRisk').innerText = risk;
+        document.getElementById('metricInfraRisk').innerText = `${infraStats.infraRiskPct.toFixed(1)}% (${infraStats.threatenedCount})`;
+        document.getElementById('metricAqi').innerText = `${smokeStats.aqi} (${smokeStats.aqiCat})`;
+        document.getElementById('metricSpotFires').innerText = `${spotFireJumpsCount} Jumps`;
+        document.getElementById('metricExtinguished').innerText = `${extinguishedCount} Doused`;
 
         if (count > 0 && simulationStepCount <= MAX_SIMULATION_STEPS) {
         currentIncidentStartTime.setMinutes(currentIncidentStartTime.getMinutes() + 45);
+        const weatherAssessment = calculateWildfireDanger(tempNum, humidityNum, windSpeedNum);
 
         telemetryHistory.push({
         timestamp: currentIncidentStartTime.toISOString(),
         scenario: INCIDENTS[currentIncidentKey].name,
+        biome: biome,
         burnedAreaHa: area,
         maxSlope: maxSlope,
         velocityKmh: velocity,
-        riskPercent: risk
+        riskPercent: risk,
+        temperatureC: tempNum.toFixed(1),
+        weatherRiskPercent: weatherAssessment.riskPct.toFixed(1),
+        humidityPct: humidityNum,
+        defensesActive: firebreakLines.length + retardantDrops.length,
+        infraRiskPercent: infraStats.infraRiskPct.toFixed(1),
+        threatenedAssets: infraStats.threatenedCount,
+        peakPm25: smokeStats.peakPm25,
+        aqi: smokeStats.aqi,
+        aqiCat: smokeStats.aqiCat,
+        spotFires: spotFireJumpsCount,
+        extinguishedCount: extinguishedCount
         });
+
+        const scrubber = document.getElementById('timelineScrubber');
+        scrubber.max = Math.max(0, telemetryHistory.length - 1);
+        scrubber.value = scrubber.max;
+        document.getElementById('scrubberLabel').innerText = `Live (${telemetryHistory.length})`;
         }
         }
 
@@ -528,20 +2216,19 @@
         return;
         }
 
-        let csv = "data:text/csv;charset=utf-8,Timestamp,Scenario,BurnedArea_ha,MaxSlope,SpreadVelocity_kmh,RiskPercent\n";
+        let csv = "data:text/csv;charset=utf-8,Timestamp,Scenario,Biome,BurnedArea_ha,MaxSlope,SpreadVelocity_kmh,ContourRisk,Temperature_C,AreaWeatherRisk_pct,Humidity_pct,ActiveDefenses,InfraRiskPercent,ThreatenedAssets,PeakPM25_ugm3,AQI,SpotFires,WaterDropsDoused\n";
         telemetryHistory.forEach(r => {
-        csv += `${r.timestamp},"${r.scenario}",${r.burnedAreaHa},${r.maxSlope},${r.velocityKmh},${r.riskPercent}\n`;
+        csv += `${r.timestamp},"${r.scenario}",${r.biome},${r.burnedAreaHa},${r.maxSlope},${r.velocityKmh},${r.riskPercent},${r.temperatureC},${r.weatherRiskPercent},${r.humidityPct},${r.defensesActive},${r.infraRiskPercent},${r.threatenedAssets},${r.peakPm25},${r.aqi},${r.spotFires},${r.extinguishedCount}\n`;
         });
 
         let link = document.createElement("a");
         link.setAttribute("href", encodeURI(csv));
-        link.setAttribute("download", `wildfire_lifecycle_telemetry_${currentIncidentKey}.csv`);
+        link.setAttribute("download", `wildfire_full_telemetry_${currentIncidentKey}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         }
 
-        // --- 3D PLOTLY GRAPH WINDOW GENERATOR (Optimized for smooth WebGL rotation & zoom) ---
         function open3DGraphWindow() {
         if (telemetryHistory.length === 0) {
         alert("Please run or complete a simulation first to generate telemetry data!");
@@ -553,7 +2240,7 @@
         <html lang="en">
         <head>
         <meta charset="UTF-8">
-        <title>Not-BBC: 3D Wildfire Lifecycle Analysis</title>
+        <title>Not-BBC: 3D Wildfire & Environmental Impact Analysis</title>
         <script src="https://cdn.tailwindcss.com"><\/script>
         <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"><\/script>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -569,8 +2256,8 @@
         <i class="fa-solid fa-cube"></i>
         </div>
         <div>
-        <h1 class="font-bold text-lg text-slate-100">3D Wildfire Lifecycle Trajectory</h1>
-        <p class="text-xs text-slate-400">Multivariate Analysis: Timestamp (X) vs Burned Area (Y) vs Spread Velocity (Z)</p>
+        <h1 class="font-bold text-lg text-slate-100">3D Wildfire & Smoke/Infrastructure Trajectory</h1>
+        <p class="text-xs text-slate-400">Timestamp (X) vs Burned Area (Y) vs Spread Velocity (Z) — Colored by Smoke AQI</p>
         </div>
         </div>
         <button onclick="window.close()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
@@ -588,17 +2275,30 @@
         const xVals = dataHistory.map(d => d.timestamp);
         const yVals = dataHistory.map(d => parseFloat(d.burnedAreaHa));
         const zVals = dataHistory.map(d => parseFloat(d.velocityKmh));
+        const aqiVals = dataHistory.map(d => parseFloat(d.aqi));
+        const hoverLabels = dataHistory.map(d =>
+        'Area: ' + d.burnedAreaHa + ' ha<br>' +
+        'Velocity: ' + d.velocityKmh + ' km/h<br>' +
+        'Biome: ' + d.biome + '<br>' +
+        'Temp: ' + d.temperatureC + ' °C<br>' +
+        'Infra Risk: ' + d.infraRiskPercent + '%<br>' +
+        'Spot Fires: ' + d.spotFires + ' | Doused: ' + d.extinguishedCount + '<br>' +
+        'Smoke AQI: ' + d.aqi + ' (' + d.peakPm25 + ' ug/m3)'
+        );
 
         const trace = {
         x: xVals,
         y: yVals,
         z: zVals,
+        text: hoverLabels,
+        hoverinfo: 'text+x',
         mode: 'lines+markers',
         type: 'scatter3d',
         marker: {
-        size: 5,
-        color: zVals,
-        colorscale: 'Jet',
+        size: 6,
+        color: aqiVals,
+        colorscale: 'Portland',
+        colorbar: { title: 'Smoke AQI', tickfont: { color: '#94a3b8' }, titlefont: { color: '#f8fafc' } },
         opacity: 0.95
         },
         line: {
@@ -609,7 +2309,7 @@
 
         const layout = {
         title: {
-        text: '<b>3D Spatiotemporal Propagation Curve</b>',
+        text: '<b>3D Spatiotemporal Propagation & Air Quality Curve</b>',
         font: { color: '#f8fafc', size: 16 }
         },
         paper_bgcolor: 'rgba(0,0,0,0)',
@@ -618,21 +2318,12 @@
         xaxis: { title: 'Timestamp', color: '#94a3b8', gridcolor: '#334155' },
         yaxis: { title: 'Burned Area (ha)', color: '#94a3b8', gridcolor: '#334155' },
         zaxis: { title: 'Spread Velocity (km/h)', color: '#94a3b8', gridcolor: '#334155' },
-        camera: {
-        eye: { x: 1.5, y: 1.5, z: 1.2 }
-        }
+        camera: { eye: { x: 1.5, y: 1.5, z: 1.2 } }
         },
         margin: { l: 0, r: 0, b: 0, t: 40 }
         };
 
-        // Hardware accelerated config flags for butter-smooth rotation/zoom
-        const config = {
-        responsive: true,
-        displayModeBar: true,
-        scrollZoom: true
-        };
-
-        Plotly.newPlot('plotly3dDiv', [trace], layout, config);
+        Plotly.newPlot('plotly3dDiv', [trace], layout, { responsive: true, displayModeBar: true, scrollZoom: true });
         <\/script>
         </body>
         </html>
